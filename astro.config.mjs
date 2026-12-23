@@ -1,7 +1,10 @@
+import amplify from "@aws-amplifygen3/adapter-astro";
 import { defineConfig } from "astro/config";
 
 export default defineConfig({
   site: "https://andrewaldasoro.com",
+  // Only adds what Amplify needs to serve the same static pages, 404 included.
+  adapter: process.env.DEPLOY_TO === "amplify" ? amplify() : undefined,
   // "always" makes Astro answer /nope with its own 404 page instead of ours.
   trailingSlash: "ignore",
   build: { inlineStylesheets: "always" },

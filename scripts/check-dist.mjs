@@ -2,6 +2,7 @@
 import { globSync, readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 
+const dir = process.argv[2] ?? "dist";
 const MAX_JS = 10_000; // bytes, compressed, per page
 
 const required = {
@@ -13,13 +14,14 @@ const required = {
   h1: /<h1[^>]*>[^<]+<\/h1>/,
 };
 
-const pages = globSync("dist/**/*.html");
+const pages = globSync(`${dir}/**/*.html`);
 const problems = [];
 let largest = 0;
-if (!pages.includes("dist/404.html")) problems.push("dist/404.html is missing");
+if (!pages.includes(`${dir}/404.html`))
+  problems.push(`${dir}/404.html is missing`);
 
 // Shared files, such as the background worker, count toward every page.
-const shared = globSync("dist/_astro/*.js").map((file) => readFileSync(file));
+const shared = globSync(`${dir}/_astro/*.js`).map((file) => readFileSync(file));
 
 for (const page of pages) {
   const html = readFileSync(page, "utf8");
