@@ -107,3 +107,9 @@ it("tells search engines to skip the hidden and error pages", () => {
     expect($("meta[name=robots]").getAttribute("content")).toBe("noindex");
   }
 });
+
+it("credits Lucas at the end of his page", () => {
+  open("/lucas/");
+  const last = document.querySelector("main p:last-of-type");
+  expect(last && text(last)).toBe("In loving memory of Lucas");
+});

@@ -48,6 +48,30 @@ export const LEGS = {
   ],
 };
 
+/** Lying low to pass under something. Goes with one of LOW_LEGS. */
+export const LOW_BODY = [
+  "..............kkkkkk....",
+  ".kk.........kddfffwwfk..",
+  ".kfkkkkkkkkkkdddffkwkkk.",
+  "..kffffffffffdddfddddwdk",
+  "..kfffffffffffkfdddddddk",
+  "..kfffffffffffffkddwwkk.",
+  "..kffssssssfffwwwkkkk...",
+];
+
+export const LOW_LEGS = {
+  stretch: [
+    ".kfkkk.....kfkkfk.......",
+    ".kwk.......kwk.kwk......",
+    "..k.........k...k.......",
+  ],
+  gather: [
+    "..kfkfk...kfkfk.........",
+    "...kwkwk.kwkwk..........",
+    "....k.k...k.k...........",
+  ],
+};
+
 /** The short tail, up and to the side: replaces the start of rows 4 to 6. */
 export const WAG = ["....", "kkk.", "kffk"];
 
