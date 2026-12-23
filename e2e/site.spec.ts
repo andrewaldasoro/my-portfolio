@@ -135,6 +135,10 @@ test.describe("colors", () => {
     await page.goto("/");
     await openPalette(page);
     await page.getByRole("button", { name: "Midnight" }).click();
+    // The color under the mouse grows, which must not add scrollbars.
+    expect(
+      await palette(page).evaluate((el) => getComputedStyle(el).overflow),
+    ).toBe("visible");
     await expect(
       page.getByRole("button", { name: "Midnight" }),
     ).toHaveAttribute("aria-pressed", "true");
