@@ -7,9 +7,6 @@ multi-ecosystem-groups:
       interval: "weekly"
     commit-message:
       prefix: "⬆️ Update > "
-    labels:
-      - "dependencies"
-      - "automated"
     assignees:
       - "andrewaldasoro"
 
