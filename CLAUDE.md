@@ -28,7 +28,7 @@ TypeScript stays on 6 until `@astrojs/check` accepts 7.
 
 ## Architecture
 
-- `src/data/`: all content, typed. Pages, home cards and navbar completion derive from `projects.ts`; `data.test.ts` enforces the content rules. The first image of a project is its cover; without images the cover shows a drawing from `ProjectArt.astro`, `code` or the stack.
+- `src/data/`: all content, typed. Pages and cards derive from `projects.ts`; `data.test.ts` enforces the content rules. The first image of a project is its cover; without images the cover shows a drawing from `ProjectArt.astro`, `code` or the stack.
 - `src/lib/`: pure logic, unit-tested, no DOM.
 - `src/scripts/`: browser behavior, covered by `e2e/`. Small enough that Astro inlines it, and the CSS, into each page.
 
@@ -38,7 +38,7 @@ TypeScript stays on 6 until `@astrojs/check` accepts 7.
 
 **404 and offline.** Both use `Lost.astro`: a word made of letters that fall (`gravity`) or drift (0) when touched. The physics are in `src/lib/loose-letters.ts`, the drawing and input in `src/scripts/stage.ts`. `service-worker.js` only serves `/offline/` (or `/dog/`) when a page cannot load, and is not registered in development. `trailingSlash` stays `"ignore"`: with `"always"`, Astro answers `/nope` with its own 404 page.
 
-**Easter egg.** `/dog/` is a hidden game (rules in `src/lib/runner.ts`). It opens by typing `dog` in the navbar, or from the dog that walks in once every letter of the 404 is down. Keep it out of `paths.ts` so the navbar gives no hint.
+**Easter egg.** `/dog/` is a hidden game (rules in `src/lib/runner.ts`). It opens by typing `dog` anywhere (`src/scripts/secret.ts`), or from the dog that walks in once every letter of the 404 is down. Do not link to it from visible pages.
 
 **Inline scripts.** Pages must not load script files, or the saved offline copy breaks; `check-dist.mjs` enforces it. Code imported by two scripts of one page becomes a file: import it from one of them.
 
@@ -50,7 +50,9 @@ TypeScript stays on 6 until `@astrojs/check` accepts 7.
 
 ## Design
 
-Everything visible is custom, with no framework or browser default pages. Andrew likes something playful in unexpected places, made from the site's own idea (letters, random color) and not copied from others. Every such detail also works with a keyboard and respects reduced motion.
+Simple and easy to use comes first: visitors are recruiters in a hurry. Everything they need is a visible, clearly named link or button, never something to type, guess or discover. Every page is reachable by clicking, which a test checks.
+
+Everything visible is custom, with no framework or browser default pages. Andrew likes something playful in unexpected places, made from the site's own idea (letters, random color) and not copied from others. Those details are extras: nobody has to notice or understand them. They also work with a keyboard and respect reduced motion.
 
 ## Tests
 
