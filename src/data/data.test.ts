@@ -44,7 +44,9 @@ describe("projects", () => {
     ]);
     for (const p of professional) expect(p.images, p.slug).toEqual([]);
     expect(professional.flatMap((p) => p.links).map((l) => l.url)).toEqual([
+      "https://blinqnetworks.com/",
       "https://blinqnetworks.com/ems/",
+      "https://www.thalesgroup.com/en",
     ]);
   });
 });
@@ -57,11 +59,11 @@ describe("links", () => {
     for (const url of urls) expect(new URL(url).protocol, url).toBe("https:");
   });
 
-  it("only point to Andrew's own accounts, packages and employer", () => {
+  it("only point to Andrew's own work and employers", () => {
     const urls = projects.flatMap((p) => p.links).map((link) => link.url);
     for (const url of urls)
       expect(url).toMatch(
-        /andrewaldasoro|^https:\/\/www\.npmjs\.com\/package\/cron-toolkit$|^https:\/\/blinqnetworks\.com\/ems\/$/,
+        /andrewaldasoro|npmjs\.com\/package\/cron-toolkit$|github\.com\/Nerzal\/gocloak\/pull\/519$|^https:\/\/blinqnetworks\.com\/|^https:\/\/www\.thalesgroup\.com\/en$/,
       );
   });
 
@@ -74,6 +76,13 @@ describe("links", () => {
       "Bluesky",
     ]);
   });
+});
+
+it("social links all have a short detail", () => {
+  for (const { name, detail } of profile.socials) {
+    expect(detail.length, name).toBeGreaterThan(5);
+    expect(detail.length, name).toBeLessThanOrEqual(32);
+  }
 });
 
 describe("profile", () => {

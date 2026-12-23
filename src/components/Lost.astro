@@ -1,6 +1,6 @@
 ---
-import { dogPath } from "../lib/dog";
 import { letterArt } from "../lib/letter-art";
+import { portrait } from "../lib/lucas";
 import SocialLinks from "./SocialLinks.astro";
 
 interface Props {
@@ -29,9 +29,9 @@ const { title, word, ink, useAddress = false, gravity } = Astro.props;
   </div>
   <div class="actions">
     <button type="button" id="stage-toggle">Knock it all down</button>
-    <a href="/dog/" id="stage-dog" aria-label="Play with the dog" hidden>
-      <svg viewBox="0 0 20 13" width="60" height="39" aria-hidden="true">
-        <path d={dogPath} />
+    <a href="/lucas/" id="stage-dog" aria-label="Play with Lucas" hidden>
+      <svg viewBox="0 0 24 17" width="68" height="48" aria-hidden="true">
+        {portrait.map(({ color, path }) => <path fill={color} d={path} />)}
       </svg>
     </a>
   </div>
@@ -86,14 +86,14 @@ const { title, word, ink, useAddress = false, gravity } = Astro.props;
     align-items: end;
     justify-content: space-between;
     width: 100%;
-    min-height: 2.75rem;
+    min-height: 3.25rem;
     overflow: clip;
   }
 
   #stage-dog svg {
     display: block;
-    fill: currentColor;
-    /* The dog looks right, so it walks in backwards unless it is turned. */
+    shape-rendering: crispEdges;
+    /* He looks right, so he would walk in backwards unless turned. */
     scale: -1 1;
   }
 

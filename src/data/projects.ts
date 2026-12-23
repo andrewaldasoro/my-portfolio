@@ -139,6 +139,31 @@ export const projects: readonly Project[] = [
     ],
   },
   {
+    slug: "gocloak",
+    title: "gocloak contribution",
+    group: "personal",
+    featured: false,
+    summary:
+      "Organization support for gocloak, the open source Go client for the Keycloak login server.",
+    description: [
+      "gocloak is a community library with more than 1,200 stars that lets Go programs manage Keycloak, an open source login and access server. It had no support for organizations, a Keycloak feature for grouping users by company, so I added it.",
+      "My part is a small one in a big library. It builds on two earlier proposals by other contributors, and the maintainer added it to the main branch.",
+    ],
+    highlights: [
+      "Creates, finds, updates and deletes organizations.",
+      "Invites, adds, lists and removes their members.",
+      "Covered by tests that run against a real Keycloak server.",
+    ],
+    stack: ["Go", "Keycloak", "REST"],
+    links: [
+      {
+        name: "Pull request",
+        url: "https://github.com/Nerzal/gocloak/pull/519",
+      },
+    ],
+    images: [],
+  },
+  {
     slug: "blinq",
     title: "NetLiNQ EMS at BLiNQ Networks",
     group: "professional",
@@ -164,7 +189,10 @@ export const projects: readonly Project[] = [
       "Keycloak",
       "Kafka",
     ],
-    links: [{ name: "Product page", url: "https://blinqnetworks.com/ems/" }],
+    links: [
+      { name: "BLiNQ Networks", url: "https://blinqnetworks.com/" },
+      { name: "Product page", url: "https://blinqnetworks.com/ems/" },
+    ],
     images: [],
   },
   {
@@ -183,7 +211,7 @@ export const projects: readonly Project[] = [
       "I also built internal tools used across the company, with teams spread around the world.",
     ],
     stack: ["Angular", "TypeScript", "Node.js", "Elasticsearch", "Docker"],
-    links: [],
+    links: [{ name: "Thales", url: "https://www.thalesgroup.com/en" }],
     images: [],
   },
 ];

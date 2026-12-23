@@ -19,7 +19,8 @@ interface Props {
 }
 
 const { project } = Astro.props;
-const [cover, ...gallery] = projectImages(project);
+const images = projectImages(project);
+const [cover] = images;
 const preview =
   cover &&
   (await getImage({
@@ -53,11 +54,7 @@ const preview =
         </ul>
       )
     }
-    <ProjectCover
-      project={project}
-      priority
-      sizes="(min-width: 1200px) 1140px, 100vw"
-    />
+    <ProjectCover project={project} />
     <div class="body">
       <div class="clear text">
         {project.description.map((text) => <p>{text}</p>)}
@@ -82,16 +79,21 @@ const preview =
       </div>
     </div>
     {
-      gallery.length > 0 && (
+      project.code && (
+        <pre set:text={project.code} />
+      )
+    }
+    {
+      images.length > 0 && (
         <div class="gallery">
-          {gallery.map(({ src, alt }) => (
+          {images.map(({ src, alt }) => (
             <Picture
               src={src}
               alt={alt}
               formats={["avif"]}
               fallbackFormat="webp"
               widths={[400, 800, 1200].filter((w) => w <= src.width)}
-              sizes="(min-width: 960px) 922px, 100vw"
+              sizes="(min-width: 720px) 560px, 100vw"
             />
           ))}
         </div>
@@ -134,10 +136,25 @@ const preview =
     color: var(--color);
   }
 
-  /* Text needs less height than a screenshot. */
-  article > :global(.cover:not(:has(img))) {
-    aspect-ratio: auto;
-    padding: 2rem 0;
+  /* The drawing introduces the page without filling the screen. */
+  article > :global(.cover) {
+    aspect-ratio: 16 / 9;
+    max-height: 20rem;
+    width: 100%;
+  }
+
+  pre {
+    max-width: 100%;
+    overflow-x: auto;
+    border-radius: 0.75rem;
+    background: var(--color);
+    color: var(--background-color);
+    padding: clamp(1rem, 4vw, 2rem);
+    font:
+      clamp(0.8rem, 2.4vw, 1.25rem) / 1.6 ui-monospace,
+      Menlo,
+      Consolas,
+      monospace;
   }
 
   .body {
@@ -193,7 +210,8 @@ const preview =
     width: auto;
     max-width: 100%;
     height: auto;
-    max-height: 36rem;
+    /* Two landscape screenshots fit side by side. */
+    max-height: 21.5rem;
     border: 2px solid var(--color);
     border-radius: 0.75rem;
   }

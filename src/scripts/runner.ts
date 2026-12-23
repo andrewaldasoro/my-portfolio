@@ -1,4 +1,4 @@
-import { HEAD, LEGS, TAIL_OUT } from "../lib/dog";
+import { BODY, COAT, LEGS, WAG } from "../lib/lucas";
 import {
   createGame,
   DOG,
@@ -9,22 +9,26 @@ import {
   step,
 } from "../lib/runner";
 
-const PIXEL = 3;
+/** Size of one dot of the drawing. */
+const DOT = DOG.width / 24;
 /** A press this soon after losing was meant as a jump. */
 const RESTART_DELAY = 500;
 
 const button = document.querySelector<HTMLButtonElement>("#runner");
 const canvas = button?.querySelector("canvas");
 const label = button?.querySelector<HTMLElement>(".label");
-const status = document.querySelector<HTMLElement>("#score");
+const result = document.querySelector<HTMLElement>("#result");
+const pointsText = document.querySelector<HTMLElement>("#points");
+const bestText = document.querySelector<HTMLElement>("#best");
 const ctx = canvas?.getContext("2d");
 
-if (button && canvas && ctx && label && status) {
+if (button && canvas && ctx && label && result && pointsText && bestText) {
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   let game: Game = createGame(canvas.clientWidth);
   let last = 0;
   let endedAt = 0;
   let best = readBest();
+  bestText.textContent = String(best);
 
   const draw = (now: number) => {
     const { clientWidth: width, clientHeight: height } = canvas;
@@ -37,11 +41,21 @@ if (button && canvas && ctx && label && status) {
     ctx.clearRect(0, 0, width, height);
     ctx.fillStyle = getComputedStyle(canvas).color;
 
-    const ground = height - 8;
+    const ground = height - 14;
+    drawHills(ctx, width, ground, game.distance);
     ctx.fillRect(0, ground, width, 3);
-    // Pebbles make the speed visible.
-    for (let x = 90 - (game.distance % 170); x < width; x += 170)
-      ctx.fillRect(x, ground + 5, 12, 2);
+    // Tufts of grass and pebbles make the speed visible.
+    const start = -(game.distance % 230);
+    for (let x = start; x < width; x += 230) {
+      for (const [dx, h] of [
+        [60, 5],
+        [64, 8],
+        [68, 6],
+      ] as const)
+        ctx.fillRect(x + dx, ground - h, 2, h);
+      ctx.fillRect(x + 150, ground + 7, 14, 2);
+      ctx.fillRect(x + 190, ground + 9, 6, 2);
+    }
 
     ctx.font = `800 ${LETTER.height * 1.32}px ui-monospace, Menlo, Consolas, monospace`;
     ctx.textAlign = "center";
@@ -50,22 +64,26 @@ if (button && canvas && ctx && label && status) {
         ctx.fillText(char, x + (i + 0.5) * LETTER.width, ground, LETTER.width);
       });
 
-    drawDog(ctx, game, ground - game.height, now, reducedMotion.matches);
+    const onGround = game.height === 0;
+    if (game.phase === "running" && onGround && !reducedMotion.matches)
+      drawDust(ctx, ground, now);
 
     const points = score(game);
-    ctx.font = "600 16px ui-monospace, Menlo, Consolas, monospace";
-    if (game.phase !== "ready") {
-      ctx.textAlign = "right";
-      ctx.fillText(String(points).padStart(5, "0"), width - 4, 18);
-    }
+    // A little love every hundred points.
     if (game.phase === "running" && points >= 100 && points % 100 < 12) {
-      ctx.textAlign = "left";
+      ctx.font = "20px system-ui";
+      ctx.globalAlpha = 1 - (points % 100) / 12;
       ctx.fillText(
-        "woof!",
-        DOG.x + DOG.width + 4,
-        ground - game.height - DOG.height,
+        "♥",
+        DOG.x + DOG.width,
+        ground - game.height - DOG.height - (points % 100),
       );
+      ctx.globalAlpha = 1;
     }
+    drawLucas(ctx, game, ground - game.height, now, reducedMotion.matches);
+
+    if (pointsText.textContent !== String(points))
+      pointsText.textContent = String(points);
   };
 
   const frame = (now: number) => {
@@ -82,18 +100,21 @@ if (button && canvas && ctx && label && status) {
     const record = points > best;
     if (record) {
       best = points;
+      bestText.textContent = String(best);
       saveBest(best);
     }
     show(
       "Play again: press Space or tap",
-      `Score ${points}. ${record ? "New record, good dog!" : `Best ${best}.`}`,
+      record
+        ? `${points}, your best so far. Good boy, Lucas!`
+        : `${points}. Good boy, Lucas!`,
     );
   };
 
-  const show = (text: string, result: string) => {
+  const show = (text: string, outcome: string) => {
     button.dataset.phase = game.phase;
     label.textContent = text;
-    status.textContent = result;
+    result.textContent = outcome;
   };
 
   const press = () => {
@@ -140,42 +161,88 @@ if (button && canvas && ctx && label && status) {
     draw(performance.now());
   }).observe(canvas);
 
-  // The dog wags its tail while it waits.
+  // Lucas wags his tail while he waits.
   if (!reducedMotion.matches)
     setInterval(() => {
       if (game.phase === "ready" && !document.hidden) draw(performance.now());
     }, 250);
 }
 
-function drawDog(
+/** Two rows of hills. The far one passes more slowly. */
+function drawHills(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  ground: number,
+  distance: number,
+) {
+  for (const [speed, height, length, alpha] of [
+    [0.08, 74, 130, 0.08],
+    [0.2, 40, 75, 0.12],
+  ] as const) {
+    ctx.globalAlpha = alpha;
+    ctx.beginPath();
+    ctx.moveTo(0, ground);
+    for (let x = 0; x <= width + 8; x += 8) {
+      const wave = Math.sin((x + distance * speed) / length);
+      ctx.lineTo(x, ground - height * (0.6 + 0.4 * wave));
+    }
+    ctx.lineTo(width + 8, ground);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+/** Puffs of dust behind the paws. */
+function drawDust(ctx: CanvasRenderingContext2D, ground: number, now: number) {
+  for (let i = 0; i < 3; i++) {
+    const age = (now / 320 + i / 3) % 1;
+    ctx.globalAlpha = 0.45 * (1 - age);
+    const size = 3 + age * 4;
+    ctx.fillRect(DOG.x + 2 - age * 26, ground - size - age * 7, size, size);
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawLucas(
   ctx: CanvasRenderingContext2D,
   game: Game,
   bottom: number,
   now: number,
   still: boolean,
 ) {
-  const beat = Math.floor(now / (game.phase === "running" ? 90 : 250)) % 2;
-  const legs =
-    game.phase !== "running"
-      ? LEGS.stand
-      : game.height > 0 || beat
-        ? LEGS.back
-        : LEGS.front;
-  const wag = (beat === 1 && !still) || game.phase === "over";
-  const top = bottom - DOG.height + PIXEL;
-  [...HEAD, ...legs].forEach((row, y) => {
-    const tail = wag ? TAIL_OUT[y - 2] : undefined;
+  const running = game.phase === "running";
+  const beat = Math.floor(now / (running ? 95 : 250)) % 2 === 1;
+  let legs = LEGS.stand;
+  if (running) legs = game.height > 0 || beat ? LEGS.stretch : LEGS.gather;
+  const wag = beat && !still && !running;
+  const rows = [...BODY, ...legs];
+  const top = bottom - rows.length * DOT + 2;
+  // Ends every dot on a whole pixel of the screen, so no gaps show.
+  const snap = (value: number) =>
+    Math.round(value * devicePixelRatio) / devicePixelRatio;
+  const edge = (value: number) => snap(value * DOT);
+  const color = ctx.fillStyle;
+  rows.forEach((row, y) => {
+    const tail = wag ? WAG[y - 4] : undefined;
     const line = tail ? tail + row.slice(tail.length) : row;
     [...line].forEach((cell, x) => {
-      if (cell === "#")
-        ctx.fillRect(DOG.x + x * PIXEL, top + y * PIXEL, PIXEL, PIXEL);
+      const coat = COAT[cell];
+      if (!coat) return;
+      ctx.fillStyle = coat;
+      ctx.fillRect(
+        DOG.x + edge(x),
+        snap(top) + edge(y),
+        edge(x + 1) - edge(x),
+        edge(y + 1) - edge(y),
+      );
     });
   });
+  ctx.fillStyle = color;
 }
 
 function readBest() {
   try {
-    return Number(localStorage.getItem("dog-best")) || 0;
+    return Number(localStorage.getItem("lucas-best")) || 0;
   } catch {
     return 0;
   }
@@ -183,7 +250,7 @@ function readBest() {
 
 function saveBest(value: number) {
   try {
-    localStorage.setItem("dog-best", String(value));
+    localStorage.setItem("lucas-best", String(value));
   } catch {
     // Storage is blocked: the record lasts until the next page.
   }

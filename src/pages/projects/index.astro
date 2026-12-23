@@ -21,12 +21,12 @@ const groups = [
 >
   <h1>Projects</h1>
   {
-    groups.map(({ title, items }, g) => (
+    groups.map(({ title, items }) => (
       <section>
         <h2>{title}</h2>
         <div class="grid">
-          {items.map((project, i) => (
-            <ProjectCard project={project} priority={g === 0 && i === 0} />
+          {items.map((project) => (
+            <ProjectCard project={project} />
           ))}
         </div>
       </section>

@@ -1,7 +1,7 @@
 export type ProjectGroup = "professional" | "personal";
 
 export interface ProjectImage {
-  /** File name inside `src/assets/projects/<slug>/`. The first is the cover. */
+  /** File name inside `src/assets/projects/<slug>/`. Shown inside the project. */
   file: string;
   alt: string;
 }
@@ -9,7 +9,11 @@ export interface ProjectImage {
 export interface Link {
   name: string;
   url: string;
-  detail?: string;
+}
+
+export interface Social extends Link {
+  /** A few words shown on hover and focus. */
+  detail: string;
 }
 
 export interface Project {
@@ -25,6 +29,6 @@ export interface Project {
   stack: string[];
   links: Link[];
   images: ProjectImage[];
-  /** Shown in place of a cover when there are no images. */
+  /** A sample shown inside the project. */
   code?: string;
 }

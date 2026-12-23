@@ -1,4 +1,4 @@
-/** Rules of the dog game. Distances are in CSS pixels, times in seconds. */
+/** Rules of the game with Lucas. Distances are in CSS pixels, times in seconds. */
 
 export const DOG = { x: 32, width: 60, height: 42 };
 export const LETTER = { width: 26, height: 38 };
@@ -12,7 +12,8 @@ const ACCELERATION = 8;
 const MAX_STEP = 0.05;
 /** The drawings have empty corners: a near miss should count as a miss. */
 const MERCY = 8;
-const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+/** What the letters say, over and over. */
+const MESSAGE = ["GOOD", "BOY", "LUCAS"];
 
 interface Obstacle {
   x: number;
@@ -30,6 +31,9 @@ export interface Game {
   speed: number;
   distance: number;
   obstacles: Obstacle[];
+  /** The word and letter of the message that come next. */
+  word: number;
+  letter: number;
   /** Distance left until the next letters appear. */
   gap: number;
 }
@@ -43,6 +47,8 @@ export function createGame(width: number): Game {
     speed: START_SPEED,
     distance: 0,
     obstacles: [],
+    word: 0,
+    letter: 0,
     gap: START_SPEED * 0.5,
   };
 }
@@ -78,14 +84,19 @@ export function step(
   game.obstacles = game.obstacles.filter(({ x, width }) => x + width > 0);
 
   if (game.gap <= 0) {
-    // Long words only once the dog is fast enough to clear them.
+    // Three at once only when the dog is fast enough to clear them.
     const longest = game.speed < 420 ? 2 : 3;
-    const count = 1 + Math.floor(random() * longest);
-    const text = Array.from(
-      { length: count },
-      () => LETTERS[Math.floor(random() * LETTERS.length)],
-    ).join("");
-    const width = count * LETTER.width;
+    const word = MESSAGE[game.word] ?? "";
+    const text = word.slice(
+      game.letter,
+      game.letter + 1 + Math.floor(random() * longest),
+    );
+    game.letter += text.length;
+    if (game.letter >= word.length) {
+      game.word = (game.word + 1) % MESSAGE.length;
+      game.letter = 0;
+    }
+    const width = text.length * LETTER.width;
     game.obstacles.push({ x: game.width, width, text });
     // Always leaves time to land and jump again.
     game.gap = width + game.speed * (0.85 + random() * 0.9);

@@ -4,17 +4,22 @@ import { profile } from "../data/profile";
 
 <ul>
   {
-    profile.socials.map((social) => (
-      <li>
-        <a href={social.url} rel="me noopener">
-          <svg aria-hidden="true" width="22" height="22">
-            <use href={`/icons.svg#${social.name.toLowerCase()}`} />
-          </svg>
-          {social.name}
-          {"detail" in social && <span>{social.detail}</span>}
-        </a>
-      </li>
-    ))
+    profile.socials.map(({ name, url, detail }) => {
+      const id = name.toLowerCase();
+      return (
+        <li>
+          <a href={url} rel="me noopener" aria-describedby={`${id}-detail`}>
+            <svg aria-hidden="true" width="22" height="22">
+              <use href={`/icons.svg#${id}`} />
+            </svg>
+            {name}
+          </a>
+          <span id={`${id}-detail`} role="tooltip">
+            {detail}
+          </span>
+        </li>
+      );
+    })
   }
 </ul>
 
@@ -23,6 +28,10 @@ import { profile } from "../data/profile";
     display: flex;
     flex-wrap: wrap;
     gap: 0.75rem;
+  }
+
+  li {
+    position: relative;
   }
 
   a {
@@ -53,7 +62,32 @@ import { profile } from "../data/profile";
     fill: currentColor;
   }
 
+  /* Extra detail for a mouse or a keyboard. Nothing depends on it. */
   span {
-    font-weight: 400;
+    position: absolute;
+    bottom: 100%;
+    left: 0;
+    z-index: 1;
+    display: none;
+    width: max-content;
+    max-width: 16rem;
+    border-radius: 0.5rem;
+    background: var(--color);
+    color: var(--background-color);
+    margin-bottom: 0.4rem;
+    padding: 0.3rem 0.7rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    pointer-events: none;
+  }
+
+  a:focus-visible + span {
+    display: block;
+  }
+
+  @media (hover: hover) {
+    a:hover + span {
+      display: block;
+    }
   }
 </style>

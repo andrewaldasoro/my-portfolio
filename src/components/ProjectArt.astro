@@ -1,16 +1,97 @@
 ---
-export const drawings = ["blinq", "emergency-dispatch"];
-
 interface Props {
   slug: string;
 }
 
 const { slug } = Astro.props;
+const known = [
+  "quick-snip",
+  "wedding",
+  "cron-toolkit",
+  "finger-chooser",
+  "gocloak",
+  "blinq",
+  "emergency-dispatch",
+];
+if (!known.includes(slug)) throw new Error(`Draw a cover for ${slug} here`);
 ---
 
 <svg viewBox="0 0 320 200" aria-hidden="true">
   {
-    slug === "blinq" ? (
+    slug === "quick-snip" && (
+      <>
+        <path class="thin" d="M44 24h232q10 0 10 10v132q0 10-10 10H44q-10 0-10-10V34q0-10 10-10zM34 48h252" />
+        <circle class="fill" cx="50" cy="36" r="3" />
+        <circle class="fill" cx="62" cy="36" r="3" />
+        <circle class="fill" cx="74" cy="36" r="3" />
+        <rect class="dashes" x="84" y="68" width="152" height="84" />
+        <path class="fill" d="M80 64h8v8h-8zM156 64h8v8h-8zM232 64h8v8h-8zM80 106h8v8h-8zM232 106h8v8h-8zM80 148h8v8h-8zM156 148h8v8h-8zM232 148h8v8h-8z" />
+        <path class="bold" d="M204 132q-14-32-62-34M158 84l-18 13 15 17" />
+      </>
+    )
+  }
+  {
+    slug === "wedding" && (
+      <>
+        <circle class="bold" cx="134" cy="122" r="42" />
+        <circle class="bold" cx="186" cy="122" r="42" />
+        <path class="fill" d="M120 62h28l8 10-22 18-22-18z" />
+        <g class="waves">
+          <path class="fill" d="M214 48c-12-9-16-14-16-20a8 8 0 0 1 16-3 8 8 0 0 1 16 3c0 6-4 11-16 20z" />
+          <path class="fill" d="M250 76c-8-6-10-9-10-13a5 5 0 0 1 10-2 5 5 0 0 1 10 2c0 4-2 7-10 13z" />
+          <path class="fill" d="M78 60c-9-7-12-10-12-15a6 6 0 0 1 12-2 6 6 0 0 1 12 2c0 5-3 8-12 15z" />
+        </g>
+      </>
+    )
+  }
+  {
+    slug === "cron-toolkit" && (
+      <>
+        <circle class="bold" cx="160" cy="80" r="56" />
+        <path d="M160 34v8M160 118v8M114 80h8M198 80h8" />
+        <path class="bold" d="M160 80V52M160 80l22 13" />
+        <circle class="fill" cx="160" cy="80" r="4" />
+        <g class="waves">
+          {[80, 120, 160, 200, 240].map((x) => (
+            <path d={`M${x} 156v20M${x - 9} 161l18 10M${x + 9} 161l-18 10`} />
+          ))}
+        </g>
+      </>
+    )
+  }
+  {
+    slug === "finger-chooser" && (
+      <>
+        <circle class="thin" cx="60" cy="66" r="20" />
+        <circle class="thin" cx="262" cy="58" r="20" />
+        <circle class="thin" cx="248" cy="150" r="20" />
+        <circle class="thin" cx="78" cy="152" r="20" />
+        <circle class="fill" cx="160" cy="102" r="30" />
+        <g class="waves">
+          <circle cx="160" cy="102" r="44" />
+          <circle cx="160" cy="102" r="60" />
+          <circle cx="160" cy="102" r="76" />
+        </g>
+      </>
+    )
+  }
+  {
+    slug === "gocloak" && (
+      <>
+        <circle class="bold" cx="160" cy="48" r="26" />
+        <circle class="fill" cx="160" cy="42" r="5" />
+        <path class="bold" d="M160 74v50M160 96h14M160 110h20" />
+        <path class="thin" d="M160 124v14M70 152v-14h180v14M160 138v14" />
+        <g class="waves">
+          {[70, 160, 250].map((x) => (
+            <path class="fill" d={`M${x} 154a8 8 0 0 1 0 16 8 8 0 0 1 0-16zM${x - 16} 190a16 14 0 0 1 32 0z`} />
+          ))}
+        </g>
+      </>
+    )
+  }
+  {
+    slug === "blinq" && (
       <>
         <path class="thin" d="M0 172q60-26 130-10t190-14" />
         <path d="M160 66l-26 100M160 66l26 100M153 93h14M146 120h28M139 146h42M153 93l21 27-35 26M167 93l-21 27 35 26" />
@@ -24,7 +105,10 @@ const { slug } = Astro.props;
         <circle class="fill" cx="50" cy="110" r="4" />
         <circle class="fill" cx="267" cy="99" r="4" />
       </>
-    ) : (
+    )
+  }
+  {
+    slug === "emergency-dispatch" && (
       <g transform="translate(0 28)">
         <path class="thin" d="M0-8l320-24M0 45l320-22M0 100l320-22M0 158l320-22M49-30l21 230M123-30l21 230M197-30l21 230M271-30l21 230" />
         <path class="route" d="M66 153l73-5-5-57 74-5-5-57 72-5" />
@@ -33,7 +117,7 @@ const { slug } = Astro.props;
           <circle cx="275" cy="24" r="12" />
           <circle cx="275" cy="24" r="21" />
         </g>
-        <path class="fill" d="M275 34c-12-15-16-20-16-27a16 16 0 0 1 32 0c0 7-4 12-16 27z" transform="translate(0 -10)" />
+        <path class="fill" d="M275 24c-12-15-16-20-16-27a16 16 0 0 1 32 0c0 7-4 12-16 27z" />
       </g>
     )
   }
@@ -55,8 +139,18 @@ const { slug } = Astro.props;
     stroke-width: 2;
   }
 
+  .bold {
+    stroke-width: 6;
+  }
+
   .fill {
     fill: currentColor;
+    stroke: none;
+  }
+
+  .dashes {
+    stroke-dasharray: 8 8;
+    stroke-width: 3;
   }
 
   .route {
@@ -74,6 +168,14 @@ const { slug } = Astro.props;
 
   .waves > :nth-child(3) {
     animation-delay: 0.6s;
+  }
+
+  .waves > :nth-child(4) {
+    animation-delay: 0.9s;
+  }
+
+  .waves > :nth-child(5) {
+    animation-delay: 1.2s;
   }
 
   @keyframes pulse {
