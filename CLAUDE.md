@@ -31,7 +31,7 @@ TypeScript stays on 6 until `@astrojs/check` accepts 7.
 
 - `src/data/`: all content, typed. Pages and cards derive from `projects.ts`; `data.test.ts` enforces the content rules. Every project needs a drawing in `ProjectArt.astro`, which is its cover everywhere; screenshots and code samples only show inside the project.
 - `src/lib/`: pure logic, unit-tested, no DOM.
-- `src/scripts/`: browser behavior, covered by `e2e/`. Small enough that Astro inlines it, and the CSS, into each page.
+- `src/scripts/`: browser behavior, covered by `tests/` and `e2e/`. Small enough that Astro inlines it, and the CSS, into each page.
 
 **Theme.** `--background-color` and `--color` on `<html>` drive every color. Backgrounds are random; text is black or white, whichever contrasts more (`readableText`). `applySavedTheme` runs inline in `<head>` before the first paint: its source is stringified, so it cannot reference anything outside its own body, and a test keeps its math equal to `readableText`. A page can fix its colors with `Base`'s `background` prop, as the 404 does. `colors.ts` runs the palette in the navbar (`src/data/palette.ts`) and announces changes with a `themechange` event on `document`.
 
