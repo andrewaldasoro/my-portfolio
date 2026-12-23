@@ -33,10 +33,20 @@ describe("projects", () => {
       }
   });
 
-  it("never link to the private wedding site or to employer systems", () => {
+  it("never link to the private wedding site", () => {
     expect(bySlug("wedding")?.links).toEqual([]);
-    expect(bySlug("blinq")?.links).toEqual([]);
-    expect(bySlug("blinq")?.images).toEqual([]);
+  });
+
+  it("show only public information about employers", () => {
+    const professional = projects.filter((p) => p.group === "professional");
+    expect(professional.map((p) => p.slug)).toEqual([
+      "blinq",
+      "emergency-dispatch",
+    ]);
+    for (const p of professional) expect(p.images, p.slug).toEqual([]);
+    expect(professional.flatMap((p) => p.links).map((l) => l.url)).toEqual([
+      "https://blinqnetworks.com/ems/",
+    ]);
   });
 });
 
@@ -48,11 +58,11 @@ describe("links", () => {
     for (const url of urls) expect(new URL(url).protocol, url).toBe("https:");
   });
 
-  it("only point to Kev's own accounts and packages", () => {
+  it("only point to Andrew's own accounts, packages and employer", () => {
     const urls = projects.flatMap((p) => p.links).map((link) => link.url);
     for (const url of urls)
       expect(url).toMatch(
-        /andrewaldasoro|^https:\/\/www\.npmjs\.com\/package\/cron-toolkit$/,
+        /andrewaldasoro|^https:\/\/www\.npmjs\.com\/package\/cron-toolkit$|^https:\/\/blinqnetworks\.com\/ems\/$/,
       );
   });
 
@@ -64,6 +74,12 @@ describe("links", () => {
       "Codewars",
       "Bluesky",
     ]);
+  });
+});
+
+describe("profile", () => {
+  it("uses the name on the resume", () => {
+    expect(profile.name).toBe("Andrew Aldasoro");
   });
 });
 

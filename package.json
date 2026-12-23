@@ -3,7 +3,7 @@
   "version": "2.0.0",
   "private": true,
   "type": "module",
-  "author": "Kev Aldasoro",
+  "author": "Andrew Aldasoro",
   "repository": "github:andrewaldasoro/my-portfolio",
   "packageManager": "pnpm@12.4.2",
   "engines": {

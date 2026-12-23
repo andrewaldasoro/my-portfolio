@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Portfolio at https://andrewaldasoro.com, an add-on to Kev Aldasoro's resume for recruiters. Static Astro site on AWS Amplify Hosting. Speed is a feature: no UI framework, no browser dependencies, under 10 kB of compressed JavaScript per page.
+Portfolio at https://andrewaldasoro.com, an add-on to Andrew Aldasoro's resume for recruiters. Static Astro site on AWS Amplify Hosting. Speed is a feature: no UI framework, no browser dependencies, under 10 kB of compressed JavaScript per page.
 
 ## Commands
 
@@ -43,9 +43,10 @@ TypeScript stays on 6 until `@astrojs/check` accepts 7.
 
 ## Content rules
 
-- BLiNQ is Kev's employer: role and general technologies only. No repo names, architecture, customers or screenshots.
+- Use the name Andrew Aldasoro, as on the resume.
+- Employers (BLiNQ, Thales): only what the resume already tells recruiters, plus public product pages. No repo names, internal architecture, customer details or screenshots.
 - The wedding repo is private and its site is unlisted: no links, and no real guest details or photos in images.
-- This repo is public. Kev approves new images and employer text before they are pushed.
+- This repo is public. Andrew approves new images and employer text before they are pushed.
 
 ## Hosting
 
