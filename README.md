@@ -1,4 +1,4 @@
-<h1 align="center">Kev Aldasoro's portfolio</h1>
+<h1 align="center">Andrew Aldasoro's portfolio</h1>
 
 [![Test](https://github.com/andrewaldasoro/my-portfolio/actions/workflows/test.yml/badge.svg)](https://github.com/andrewaldasoro/my-portfolio/actions/workflows/test.yml)
 
