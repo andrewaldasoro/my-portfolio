@@ -122,6 +122,37 @@ p {
   pointer-events: none;
 }
 
+#cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 10;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 1rem;
+  background: #ffffff;
+  mix-blend-mode: difference;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  transition:
+    scale 0.2s,
+    width 0.2s,
+    height 0.2s;
+}
+
+#cursor[data-state="pointer"] {
+  scale: 0.5;
+}
+
+#cursor[data-state="text"] {
+  width: 0.35rem;
+  border-radius: 0;
+}
+
+.custom-cursor :not(dialog, dialog *) {
+  cursor: none;
+}
+
 @view-transition {
   navigation: auto;
 }
@@ -135,10 +166,12 @@ p {
     navigation: none;
   }
 
+  /* biome-ignore-start lint/complexity/noImportantStyles: overrides every rule on purpose. */
   *,
   ::before,
   ::after {
     animation: none !important;
     transition: none !important;
   }
+  /* biome-ignore-end lint/complexity/noImportantStyles: overrides every rule on purpose. */
 }
