@@ -14,7 +14,7 @@ export const projects: readonly Project[] = [
     ],
     highlights: [
       "Reads the text inside any capture on the device, with Apple's Vision framework.",
-      "Annotates with shapes, arrows, pen, marker, text and pixelate, all from the keyboard.",
+      "Annotates with shapes, arrows, pen, marker, text and pixelate, with a keyboard shortcut for each tool.",
       "Releases are built by GitHub Actions with checksums, a signed provenance attestation and a software bill of materials.",
     ],
     stack: ["Swift", "SwiftUI", "AppKit", "ScreenCaptureKit", "Vision"],
@@ -83,7 +83,7 @@ export const projects: readonly Project[] = [
       "A TypeScript library that validates, explains and schedules cron expressions in any time zone.",
     description: [
       "cron-toolkit parses, validates, formats and converts Quartz and Unix cron expressions, describes them in English, Spanish or French, and computes the next and previous runs in any time zone.",
-      "It has no runtime dependencies. Everything is built on Temporal and Intl, the date tools that come with JavaScript.",
+      "It has no runtime dependencies. Scheduling is built on Temporal, the new date and time tools in JavaScript, with a polyfill where a browser does not have them yet.",
     ],
     highlights: [
       "Daylight saving changes are handled the way the scheduler that runs the job handles them.",

@@ -1,21 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { contrastRatio, parseColor, randomColor, readableText } from "./color";
-
-describe("parseColor", () => {
-  it.each([
-    ["#ABCDEF", "#abcdef"],
-    ["#abc", "#aabbcc"],
-  ])("normalizes %s to %s", (input, expected) => {
-    expect(parseColor(input)).toBe(expected);
-  });
-
-  it.each([null, undefined, "", "garbage", "#12", "#12345g", "red;}"])(
-    "rejects %s",
-    (input) => {
-      expect(parseColor(input)).toBeNull();
-    },
-  );
-});
+import { contrastRatio, randomColor, readableText } from "./color";
 
 describe("contrastRatio", () => {
   it("is 21 between black and white, in either order", () => {

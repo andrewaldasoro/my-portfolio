@@ -49,7 +49,69 @@ test.describe("navbar", () => {
   });
 });
 
+test("suggestions on the 404 page start from the home page", async ({
+  page,
+}) => {
+  await page.goto("/projects/nope/");
+  await prompt(page).pressSequentially("pro");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL("/projects/");
+});
+
+test("breadcrumbs fit on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto("/projects/finger-chooser/");
+  for (const name of ["projects", "finger-chooser"]) {
+    const crumb = page.getByRole("navigation").getByRole("link", { name });
+    expect(await crumb.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(
+      0,
+    );
+  }
+});
+
+test("suggested text is as readable as the rest", async ({ page }) => {
+  await page.goto("/");
+  await prompt(page).pressSequentially("pro");
+  const opacity = await page.evaluate(() => [
+    getComputedStyle(document.querySelector("#prompt .hint") as Element)
+      .opacity,
+    getComputedStyle(
+      document.querySelector("#prompt input") as Element,
+      "::placeholder",
+    ).opacity,
+  ]);
+  expect(opacity).toEqual(["1", "1"]);
+});
+
 test.describe("colors", () => {
+  // Playwright disables both features, so the browser's events are simulated.
+  for (const [name, event] of [
+    ["restored by Back", "pageshow"],
+    ["prepared in advance", "prerenderingchange"],
+  ] as const)
+    test(`a page ${name} takes the newest color`, async ({ page }) => {
+      const wake = () =>
+        page.evaluate((type) => {
+          localStorage.setItem("background-color", "#123456");
+          if (type === "pageshow")
+            dispatchEvent(new PageTransitionEvent(type, { persisted: true }));
+          else document.dispatchEvent(new Event(type));
+        }, event);
+
+      await page.goto("/");
+      await wake();
+      expect(await theme(page)).toEqual({
+        background: "#123456",
+        text: "#ffffff",
+      });
+
+      await page.goto("/nope/");
+      const { background } = await theme(page);
+      await wake();
+      expect((await theme(page)).background).toBe(background);
+    });
+
   test("change, stay readable and survive a new page", async ({ page }) => {
     await page.goto("/");
     const before = await theme(page);
@@ -100,6 +162,20 @@ test.describe("cursor", () => {
     await expect(cursor).toHaveAttribute("data-state", "pointer");
     await page.locator("h1").hover();
     await expect(cursor).toHaveAttribute("data-state", "text");
+  });
+
+  test("replaces the native cursor in the margins too", async ({ page }) => {
+    await page.setViewportSize({ width: 1600, height: 800 });
+    await page.goto("/");
+    await page.mouse.move(20, 400);
+    await expect(page.locator("#cursor")).toBeVisible();
+    expect(
+      await page.evaluate(
+        () =>
+          getComputedStyle(document.elementFromPoint(20, 400) as Element)
+            .cursor,
+      ),
+    ).toBe("none");
   });
 
   test("stays visible above the settings dialog", async ({ page }) => {

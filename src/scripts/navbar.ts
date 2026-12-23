@@ -6,8 +6,16 @@ const hint = form?.querySelector<HTMLElement>(".hint");
 
 if (form && input && hint) {
   const paths: string[] = JSON.parse(form.dataset.paths ?? "[]");
+  // The page's place in the site, which is not its address on the 404 page.
+  const base = form.dataset.base ?? "/";
   const update = () => {
-    hint.textContent = suggest(location.pathname, input.value, paths);
+    const suggestion = suggest(base, input.value, paths);
+    // The typed part only takes up space: the input shows it already.
+    const typed = document.createElement("span");
+    typed.textContent = suggestion.slice(0, input.value.length);
+    const rest = document.createElement("i");
+    rest.textContent = suggestion.slice(input.value.length);
+    hint.replaceChildren(typed, rest);
   };
 
   input.addEventListener("input", update);
@@ -24,7 +32,6 @@ if (form && input && hint) {
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
-    if (input.value.trim())
-      location.assign(resolvePath(location.pathname, input.value));
+    if (input.value.trim()) location.assign(resolvePath(base, input.value));
   });
 }
