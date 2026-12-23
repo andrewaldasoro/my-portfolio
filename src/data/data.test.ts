@@ -48,6 +48,14 @@ describe("links", () => {
     for (const url of urls) expect(new URL(url).protocol, url).toBe("https:");
   });
 
+  it("only point to Kev's own accounts and packages", () => {
+    const urls = projects.flatMap((p) => p.links).map((link) => link.url);
+    for (const url of urls)
+      expect(url).toMatch(
+        /andrewaldasoro|^https:\/\/www\.npmjs\.com\/package\/cron-toolkit$/,
+      );
+  });
+
   it("include every social profile", () => {
     expect(profile.socials.map((s) => s.name)).toEqual([
       "GitHub",

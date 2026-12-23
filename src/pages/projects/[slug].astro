@@ -88,9 +88,10 @@ const preview =
             <Picture
               src={src}
               alt={alt}
-              formats={["avif", "webp"]}
+              formats={["avif"]}
+              fallbackFormat="webp"
               widths={[400, 800, 1200].filter((w) => w <= src.width)}
-              sizes="(min-width: 720px) 50vw, 100vw"
+              sizes="(min-width: 960px) 922px, 100vw"
             />
           ))}
         </div>
@@ -181,16 +182,18 @@ const preview =
   }
 
   .gallery {
-    columns: 2 20rem;
-    column-gap: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
     margin-top: 1rem;
   }
 
   .gallery :global(img) {
     display: block;
-    width: 100%;
+    width: auto;
+    max-width: 100%;
     height: auto;
-    margin-bottom: 1rem;
+    max-height: 36rem;
     border: 2px solid var(--color);
     border-radius: 0.75rem;
   }
