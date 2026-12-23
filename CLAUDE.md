@@ -2,56 +2,51 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Personal portfolio site (https://andrewaldasoro.me): Angular 20 standalone app with signals, SSR/prerendering, Tailwind 4 + SCSS, three.js background, GSAP cursor. `TODO` holds the backlog.
+Portfolio at https://andrewaldasoro.com, an add-on to Kev Aldasoro's resume for recruiters. Static Astro site on AWS Amplify Hosting. Speed is a feature: no UI framework, no browser dependencies, under 10 kB of compressed JavaScript per page.
 
 ## Commands
 
-pnpm only (enforced by `preinstall`). CI uses Node 24 and pnpm 10 and runs only `pnpm test`.
+pnpm only; the version is pinned by `packageManager`. Node version is in `.nvmrc`.
 
 ```bash
-pnpm install
-pnpm start                    # dev server; needs environment.development.ts, see below
-pnpm build                    # production build + prerender → dist/my-portfolio/{browser,server}
-pnpm lint                     # biome check (lint + format + import order)
-pnpm lint --write             # apply safe fixes
-pnpm test                     # *.spec.ts only
-pnpm ng test --no-watch --include src/app/router.service.spec.ts   # single spec
-pnpm vitest run src/utils.test.ts                                  # single plain test
+pnpm dev
+pnpm build          # astro build, then scripts/check-dist.mjs (metadata and JavaScript budget)
+pnpm check          # types, including .astro files
+pnpm lint           # Biome; add --write to fix
+pnpm test           # unit tests in src/
+pnpm vitest run src/lib/color.test.ts        # one unit test file
+pnpm test:e2e       # builds, then Playwright in a visible window of the installed Chrome
+pnpm test:e2e e2e/background.spec.ts -g still   # one browser test
 ```
 
-- **`pnpm start` fails on a fresh clone** until you create the gitignored `src/environments/environment.development.ts`. Copy `environment.ts`, set `production: false`, and add a real Mapbox token if you need the map.
-- Newer pnpm versions (seen with 12) end `pnpm install` with `ERR_PNPM_IGNORED_BUILDS`. The packages are still installed, and build and tests work.
-- `pnpm lint` already reports errors on `main`, so compare against that baseline.
+CI runs lint, check, test and build. It does not run the browser tests, so run them locally after changing `src/scripts/`, components or styles.
 
-## Tests
+Astro's `dev` and `preview` detach into the background when an agent starts them; stop them with `pnpm astro dev stop`, or pass `--ignore-lock` to stay attached.
 
-The file suffix decides what runs:
-
-- `*.spec.ts`: Angular tests using TestBed. Run by `ng test` (Vitest runner on the production build target). They cannot run through plain `vitest`.
-- `*.test.ts`: framework-free tests for `src/*.ts` utilities. **Not picked up by `pnpm test` or CI**; run them with `pnpm vitest run src/utils.test.ts src/sentence-case.test.ts`.
-- `*.skip.ts`: disabled on purpose (WebGL, Mapbox and `AppComponent` tests).
+TypeScript stays on 6 until `@astrojs/check` accepts 7.
 
 ## Architecture
 
-**Startup gate.** `AppComponent` renders the navbar, settings and router outlet only once `ConfigurationService.isConfigLoaded` is true. That service fetches `/assets/configuration.json` in the browser only, so prerendered/SSR HTML contains just "Loading...", and a failed fetch leaves the app stuck there. The `Configuration` type is derived from the JSON file, which is currently `{}`; the Mapbox token is actually read from `environment`.
+- `src/data/`: all content, typed. Pages, home cards and navbar completion derive from `projects.ts`; `data.test.ts` enforces the content rules. The first image of a project is its cover; without images the cover shows `code` or the stack.
+- `src/lib/`: pure logic, unit-tested, no DOM.
+- `src/scripts/`: browser behavior, covered by `e2e/`. Small enough that Astro inlines it, and the CSS, into each page.
 
-**SSR safety.** Every route is also rendered on the server. Guard `window`, `document`, `localStorage` and WebGL with `isPlatformBrowser(PLATFORM_ID)`, as `AppComponent` does.
+**Theme.** `--background-color` and `--color` on `<html>` drive every color. Backgrounds are random; text is black or white, whichever contrasts more (`readableText`). `applySavedTheme` runs inline in `<head>` before the first paint: its source is stringified, so it cannot reference anything outside its own body, and a test keeps its math equal to `readableText`. A page can fix its colors with `Base`'s `background` prop, as the 404 does. `settings.ts` announces changes with a `themechange` event on `document`.
 
-**Theming.** `ChangeColorService.changeColor()` builds a `Theme` (random background and inverted text color by default). `Theme.apply()` sets the `--background-color` and `--color` CSS variables on `body`, the `theme-color` meta tag and the favicon. `Theme.save()` persists to `localStorage`, which `AppComponent` restores at startup. Style with those CSS variables rather than fixed colors. The default colors are duplicated in `app.component.ts`, `styles.scss` and `index.html`.
+**Background.** `background.ts` hands a canvas to `background.worker.ts`, which draws all letters in one instanced WebGL2 call. The shader derives position, letter and fade from `gl_InstanceID`, so no per-letter data is uploaded, and the clock and hash are absolute so the pattern matches from page to page. Without WebGL2 in workers the canvas is removed.
 
-**Navigation.** The navbar works like a shell prompt: `RouterService` turns the URL into breadcrumb segments, and `NavbarInputComponent` accepts typed paths (`..`, `a/b`, Tab to autocomplete). Autocomplete uses a hardcoded `routes` array in `navbar-input.component.ts`, so a new page must be added there as well as in `app.routes.ts`.
+**Text over the letters.** Give anything that has to be read the `clear` class.
 
-**Settings dialog.** It is opened by the `?dialog=settings` query param, and `DialogComponent.close()` removes the param.
+**Navigation.** Real page loads with native cross-document view transitions; `ProjectCover` sets a shared `view-transition-name` per project. Chromium prerenders hovered links through speculation rules, so scripts may run before the page is visible. URLs end with `/`.
 
-**Background effects.** `BackgroundEffect` is an abstract class that owns the three.js renderer, animation loop and resize handling. Subclasses (letters, dots) supply textures, particles and opacity access. `AppComponent` picks the active one; tuning values are in `environment.backgroundEffects`. `init()` does nothing without WebGL.
+**Custom cursor.** Created only for a mouse. The native cursor is hidden by a class added on the first move, and is kept inside dialogs because they render above everything. Mark large text with `data-cursor="text"`.
 
-**Custom cursor.** The native cursor is hidden globally (`cursor: none`) and replaced by `#cursor` in `index.html`, animated with GSAP. Elements opt in with `data-cursor="text"` or `"pointer"`, but listeners are attached once in the `AppComponent` constructor, so elements rendered later don't get them.
+## Content rules
 
-**Map (disabled).** `src/app/map/` draws Toronto Open Data neighbourhoods on Mapbox and caches them in `localStorage`. Its route is commented out in `app.routes.ts`.
+- BLiNQ is Kev's employer: role and general technologies only. No repo names, architecture, customers or screenshots.
+- The wedding repo is private and its site is unlisted: no links, and no real guest details or photos in images.
+- This repo is public. Kev approves new images and employer text before they are pushed.
 
-## Present but not working or not wired up
+## Hosting
 
-- `pnpm serve:ssr` crashes at startup: `server.ts` uses the Express 4 route patterns `"*.*"` and `"*"`, which Express 5 rejects.
-- `src/locale/*.xlf` translations are declared in `angular.json`, but the build has no `localize` option, so only English is produced.
-- `amplify/` is the unmodified Amplify Gen 2 starter (Todo model); nothing in `src/` uses it.
-- `Dockerfile` copies `./dist` to the nginx root, but the site is built into `dist/my-portfolio/browser`.
+`amplify.yml` builds, `customHttp.yml` sets headers. The 404 rule (`/<*>` to `/404.html`, type 404) lives in the Amplify console; an SPA rewrite to `/index.html` there would hide the real pages. On `andrewaldasoro.com`, the `_atproto` TXT record is what verifies the Bluesky handle: keep it.
