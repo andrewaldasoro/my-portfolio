@@ -1,3 +1,11 @@
 allowBuilds:
   esbuild: true
   sharp: true
+
+# Fixed versions of packages that only the build uses, and that svgo and the
+# Amplify adapter do not ask for yet. Remove each one when they do.
+overrides:
+  css-select: ^7.0.0
+  css-what: ^8.1.0
+  domutils: ^4.1.0
+  tar: ^8.0.2

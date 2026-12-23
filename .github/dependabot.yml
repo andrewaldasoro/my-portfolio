@@ -1,30 +1,40 @@
 version: 2
-updates:
-  # Monitor your npm (pnpm) dependencies
-  - package-ecosystem: "npm"
-    directory: "/" # Location of your package.json
+
+# Regular updates: one pull request a week with everything in it.
+multi-ecosystem-groups:
+  all-updates:
     schedule:
       interval: "weekly"
-    versioning-strategy: increase
     commit-message:
       prefix: "⬆️ Update > "
-      include: "scope"
     labels:
       - "dependencies"
       - "automated"
-    open-pull-requests-limit: 1
+    assignees:
+      - "andrewaldasoro"
+
+# Security fixes do not wait for that: each "security" group opens its own pull
+# request, which .github/workflows/security-merge.yml merges once the test passes.
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    multi-ecosystem-group: "all-updates"
+    patterns: ["*"]
+    versioning-strategy: "increase"
     ignore:
       # @astrojs/check does not support TypeScript 7 yet
       - dependency-name: "typescript"
         update-types: ["version-update:semver-major"]
+    groups:
+      security:
+        applies-to: "security-updates"
+        patterns: ["*"]
 
-  # Keep GitHub Actions up to date
   - package-ecosystem: "github-actions"
     directory: "/"
-    schedule:
-      interval: "monthly"
-    commit-message:
-      prefix: "⬆️ Update > "
-    labels:
-      - "ci"
-      - "automated"
+    multi-ecosystem-group: "all-updates"
+    patterns: ["*"]
+    groups:
+      security:
+        applies-to: "security-updates"
+        patterns: ["*"]
