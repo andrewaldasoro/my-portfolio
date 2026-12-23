@@ -1,0 +1,40 @@
+// Fails the build when a generated page is incomplete or too heavy.
+import { globSync, readFileSync } from "node:fs";
+import { gzipSync } from "node:zlib";
+
+const MAX_JS = 10_000; // bytes, compressed, per page
+
+const required = {
+  title: /<title>[^<]+<\/title>/,
+  description: /<meta name="description" content="[^"]+"/,
+  canonical: /<link rel="canonical" href="https:\/\/andrewaldasoro\.com\//,
+  "og:title": /<meta property="og:title" content="[^"]+"/,
+  "og:image": /<meta property="og:image" content="https:\/\/[^"]+"/,
+  h1: /<h1[^>]*>[^<]+<\/h1>/,
+};
+
+const pages = globSync("dist/**/*.html");
+const problems = [];
+if (!pages.includes("dist/404.html")) problems.push("dist/404.html is missing");
+
+// Shared files, such as the background worker, count toward every page.
+const shared = globSync("dist/_astro/*.js").map((file) => readFileSync(file));
+
+for (const page of pages) {
+  const html = readFileSync(page, "utf8");
+  for (const [name, pattern] of Object.entries(required))
+    if (!pattern.test(html)) problems.push(`${page} has no ${name}`);
+
+  const inline = [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(
+    (match) => Buffer.from(match[1]),
+  );
+  const size = gzipSync(Buffer.concat([...inline, ...shared])).length;
+  if (size > MAX_JS)
+    problems.push(`${page} has ${size} bytes of JavaScript, over ${MAX_JS}`);
+  console.log(`${page}: ${(size / 1000).toFixed(1)} kB of JavaScript`);
+}
+
+if (problems.length > 0) {
+  console.error(problems.join("\n"));
+  process.exit(1);
+}
