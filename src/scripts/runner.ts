@@ -1,28 +1,42 @@
-import { BODY, COAT, LEGS, WAG } from "../lib/lucas";
+import { BODY, COAT, LEGS, LOW_BODY, LOW_LEGS, WAG } from "../lib/lucas";
+import { BIRD, BUSH, CAT, FLOCK, HYDRANT, INK } from "../lib/obstacles";
 import {
   createGame,
   DOG,
+  DOT,
+  duck,
   type Game,
+  isLow,
   jump,
-  LETTER,
   score,
   step,
 } from "../lib/runner";
 
-/** Size of one dot of the drawing. */
-const DOT = DOG.width / 24;
+const GROUND = { hydrant: HYDRANT, bush: BUSH, cat: CAT };
 /** A press this soon after losing was meant as a jump. */
 const RESTART_DELAY = 500;
 
 const button = document.querySelector<HTMLButtonElement>("#runner");
 const canvas = button?.querySelector("canvas");
 const label = button?.querySelector<HTMLElement>(".label");
+const jumpButton = document.querySelector<HTMLButtonElement>("#jump");
+const duckButton = document.querySelector<HTMLButtonElement>("#duck");
 const result = document.querySelector<HTMLElement>("#result");
 const pointsText = document.querySelector<HTMLElement>("#points");
 const bestText = document.querySelector<HTMLElement>("#best");
 const ctx = canvas?.getContext("2d");
 
-if (button && canvas && ctx && label && result && pointsText && bestText) {
+if (
+  button &&
+  canvas &&
+  ctx &&
+  label &&
+  jumpButton &&
+  duckButton &&
+  result &&
+  pointsText &&
+  bestText
+) {
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   let game: Game = createGame(canvas.clientWidth);
   let last = 0;
@@ -57,12 +71,19 @@ if (button && canvas && ctx && label && result && pointsText && bestText) {
       ctx.fillRect(x + 190, ground + 9, 6, 2);
     }
 
-    ctx.font = `800 ${LETTER.height * 1.32}px ui-monospace, Menlo, Consolas, monospace`;
-    ctx.textAlign = "center";
-    for (const { x, text } of game.obstacles)
-      [...text].forEach((char, i) => {
-        ctx.fillText(char, x + (i + 0.5) * LETTER.width, ground, LETTER.width);
-      });
+    // Wings stay up for those who prefer no motion.
+    const wings = reducedMotion.matches ? 0 : Math.floor(now / 160) % 2;
+    for (const { kind, x, y } of game.obstacles) {
+      const bottom = ground - y;
+      if (kind === "bird")
+        drawDots(ctx, BIRD[wings] ?? BIRD[0], INK, x, bottom);
+      else if (kind === "flock")
+        FLOCK.forEach(([dx, dy], i) => {
+          const rows = BIRD[(wings + i) % 2] ?? BIRD[0];
+          drawDots(ctx, rows, INK, x + dx * DOT, bottom - dy * DOT);
+        });
+      else drawDots(ctx, GROUND[kind], INK, x, bottom + 2);
+    }
 
     const onGround = game.height === 0;
     if (game.phase === "running" && onGround && !reducedMotion.matches)
@@ -72,6 +93,7 @@ if (button && canvas && ctx && label && result && pointsText && bestText) {
     // A little love every hundred points.
     if (game.phase === "running" && points >= 100 && points % 100 < 12) {
       ctx.font = "20px system-ui";
+      ctx.textAlign = "center";
       ctx.globalAlpha = 1 - (points % 100) / 12;
       ctx.fillText(
         "♥",
@@ -103,6 +125,7 @@ if (button && canvas && ctx && label && result && pointsText && bestText) {
       bestText.textContent = String(best);
       saveBest(best);
     }
+    setLow(false);
     show(
       "Play again: press Space or tap",
       record
@@ -125,36 +148,74 @@ if (button && canvas && ctx && label && result && pointsText && bestText) {
     const starting = game.phase === "ready";
     jump(game);
     if (!starting) return;
-    show("Playing: Space or tap to jump", "");
+    show("Jump over things, duck under birds", "");
     last = performance.now();
     requestAnimationFrame(frame);
   };
 
-  button.addEventListener("pointerdown", (event) => {
-    if (event.button === 0) press();
-  });
-  // Enter and screen readers click without a pointer.
-  button.addEventListener("click", (event) => {
-    if (event.detail === 0) press();
-  });
+  const setLow = (low: boolean) => {
+    duck(game, low);
+    button.dataset.low = String(game.low);
+  };
 
-  const isJump = (event: KeyboardEvent) =>
-    event.code === "Space" ||
-    (event.code === "ArrowUp" && game.phase === "running");
+  for (const target of [button, jumpButton]) {
+    target.addEventListener("pointerdown", (event) => {
+      if (event.button === 0) press();
+    });
+    // Enter and screen readers click without a pointer.
+    target.addEventListener("click", (event) => {
+      if (event.detail === 0) press();
+    });
+  }
+
+  // Low for as long as the finger stays down, wherever it slides.
+  let finger: number | undefined;
+  duckButton.addEventListener("pointerdown", (event) => {
+    finger = event.pointerId;
+    setLow(true);
+  });
+  for (const type of ["pointerup", "pointercancel"] as const)
+    document.addEventListener(type, (event) => {
+      if (event.pointerId !== finger) return;
+      finger = undefined;
+      setLow(false);
+    });
+  // A long press would open a menu on phones.
+  duckButton.addEventListener("contextmenu", (event) => event.preventDefault());
+
+  const isDuck = ({ code, target }: KeyboardEvent) =>
+    code === "ArrowDown" ||
+    (target === duckButton && (code === "Space" || code === "Enter"));
+  const isJump = ({ code }: KeyboardEvent) =>
+    code === "Space" || code === "ArrowUp";
   const isBusy = (target: EventTarget | null) =>
     target instanceof Element &&
-    target !== button &&
-    target.closest("input, select, textarea, button, [popover]") !== null;
+    target.closest("input, select, textarea, button, [popover]") !== null &&
+    ![button, jumpButton, duckButton].some((own) => own === target);
 
   document.addEventListener("keydown", (event) => {
-    if (!isJump(event) || isBusy(event.target)) return;
-    event.preventDefault();
-    if (!event.repeat) press();
+    if (isBusy(event.target)) return;
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (isDuck(event)) {
+      // The arrow scrolls the page when nobody is playing.
+      if (game.phase !== "running") return;
+      event.preventDefault();
+      setLow(true);
+    } else if (isJump(event)) {
+      // Before the game, the arrow first scrolls back up to it.
+      const scrolls = event.code === "ArrowUp" && scrollY > 0;
+      if (scrolls && game.phase !== "running") return;
+      event.preventDefault();
+      if (!event.repeat) press();
+    }
   });
-  // Releasing Space would also click the button.
-  button.addEventListener("keyup", (event) => {
-    if (event.code === "Space") event.preventDefault();
+  document.addEventListener("keyup", (event) => {
+    if (isDuck(event)) setLow(false);
+    // Releasing Space would also click the focused button.
+    if (event.code === "Space" && !isBusy(event.target)) event.preventDefault();
   });
+  // Keys released in another window are never heard.
+  addEventListener("blur", () => setLow(false));
 
   new ResizeObserver(() => {
     game.width = canvas.clientWidth;
@@ -203,6 +264,35 @@ function drawDust(ctx: CanvasRenderingContext2D, ground: number, now: number) {
   ctx.globalAlpha = 1;
 }
 
+/** Draws rows of dots standing on `bottom`. */
+function drawDots(
+  ctx: CanvasRenderingContext2D,
+  rows: readonly string[],
+  colors: Record<string, string>,
+  left: number,
+  bottom: number,
+) {
+  // Ends every dot on a whole pixel of the screen, so no gaps show.
+  const snap = (value: number) =>
+    Math.round(value * devicePixelRatio) / devicePixelRatio;
+  const edge = (value: number) => snap(value * DOT);
+  const x0 = snap(left);
+  const y0 = snap(bottom - rows.length * DOT);
+  const before = ctx.fillStyle;
+  rows.forEach((row, y) => {
+    for (const { 0: dots, index } of row.matchAll(/([^.])\1*/g)) {
+      ctx.fillStyle = colors[dots.charAt(0)] ?? before;
+      ctx.fillRect(
+        x0 + edge(index),
+        y0 + edge(y),
+        edge(index + dots.length) - edge(index),
+        edge(y + 1) - edge(y),
+      );
+    }
+  });
+  ctx.fillStyle = before;
+}
+
 function drawLucas(
   ctx: CanvasRenderingContext2D,
   game: Game,
@@ -212,32 +302,16 @@ function drawLucas(
 ) {
   const running = game.phase === "running";
   const beat = Math.floor(now / (running ? 95 : 250)) % 2 === 1;
-  let legs = LEGS.stand;
-  if (running) legs = game.height > 0 || beat ? LEGS.stretch : LEGS.gather;
-  const wag = beat && !still && !running;
-  const rows = [...BODY, ...legs];
-  const top = bottom - rows.length * DOT + 2;
-  // Ends every dot on a whole pixel of the screen, so no gaps show.
-  const snap = (value: number) =>
-    Math.round(value * devicePixelRatio) / devicePixelRatio;
-  const edge = (value: number) => snap(value * DOT);
-  const color = ctx.fillStyle;
-  rows.forEach((row, y) => {
-    const tail = wag ? WAG[y - 4] : undefined;
-    const line = tail ? tail + row.slice(tail.length) : row;
-    [...line].forEach((cell, x) => {
-      const coat = COAT[cell];
-      if (!coat) return;
-      ctx.fillStyle = coat;
-      ctx.fillRect(
-        DOG.x + edge(x),
-        snap(top) + edge(y),
-        edge(x + 1) - edge(x),
-        edge(y + 1) - edge(y),
-      );
+  const stride = game.height > 0 || beat ? "stretch" : "gather";
+  let rows: string[];
+  if (isLow(game)) rows = [...LOW_BODY, ...LOW_LEGS[stride]];
+  else rows = [...BODY, ...LEGS[running ? stride : "stand"]];
+  if (beat && !still && !running)
+    WAG.forEach((tail, i) => {
+      const y = i + 4;
+      rows[y] = tail + (rows[y] ?? "").slice(tail.length);
     });
-  });
-  ctx.fillStyle = color;
+  drawDots(ctx, rows, COAT, DOG.x, bottom + 2);
 }
 
 function readBest() {

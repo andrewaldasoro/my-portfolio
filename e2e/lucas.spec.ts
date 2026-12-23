@@ -19,12 +19,16 @@ test("Lucas appears once the whole 404 is down, and can be played", async ({
   await lucas.click({ timeout: 4_000 });
   await expect(page).toHaveURL("/lucas/");
 
-  const game = page.getByRole("button", { name: /Play/ });
+  const game = page.locator("#runner");
   await expect.poll(() => ink(page, "#runner canvas")).toBeGreaterThan(500);
   await page.keyboard.press("Space");
   await expect(game).toHaveAttribute("data-phase", "running");
   expect(await page.evaluate(() => scrollY)).toBe(0);
-  await expect(game).toHaveAttribute("data-phase", "over", { timeout: 5_000 });
+  await page.keyboard.down("ArrowDown");
+  await expect(game).toHaveAttribute("data-low", "true");
+  await page.keyboard.up("ArrowDown");
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+  await expect(game).toHaveAttribute("data-phase", "over", { timeout: 6_000 });
   await page.waitForTimeout(600); // A late press must not restart it.
   await game.click();
   await expect(game).toHaveAttribute("data-phase", "running");

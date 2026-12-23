@@ -15,11 +15,15 @@ let endPage = () => {};
 const root = () => document.documentElement;
 const color = (name = "--background-color") =>
   getComputedStyle(root()).getPropertyValue(name).trim();
-const press = (key: string, target: EventTarget = document.body) =>
+const press = (
+  key: string,
+  target: EventTarget = document.body,
+  type = "keydown",
+) =>
   target.dispatchEvent(
-    new KeyboardEvent("keydown", {
+    new KeyboardEvent(type, {
       key,
-      code: key === " " ? "Space" : `Key${key.toUpperCase()}`,
+      code: { " ": "Space", ArrowDown: key, ArrowUp: key }[key] ?? `Key${key}`,
       bubbles: true,
       cancelable: true,
     }),
@@ -130,7 +134,7 @@ describe("the game", () => {
   const phase = () => $("#runner").dataset.phase;
   const best = () => text($("#best"));
 
-  it("starts with Space, ends at a letter and keeps the best score", async () => {
+  it("starts with Space, ends at the first obstacle and keeps the best score", async () => {
     await start();
     expect(best()).toBe("0");
     press(" ");
@@ -164,6 +168,35 @@ describe("the game", () => {
     press(" ");
     vi.advanceTimersByTime(8_000);
     expect(best()).toBe("900");
+  });
+
+  it("ducks while the down arrow is held", async () => {
+    await start();
+    press("ArrowUp");
+    expect(phase()).toBe("running");
+    press("ArrowDown");
+    expect($("#runner").dataset.low).toBe("true");
+    press("ArrowDown", document.body, "keyup");
+    expect($("#runner").dataset.low).toBe("false");
+  });
+
+  it("has buttons to jump and duck without a keyboard", async () => {
+    await start();
+    const touch = (name: string, type: string) =>
+      button(name).dispatchEvent(new PointerEvent(type, { bubbles: true }));
+    touch("Jump", "pointerdown");
+    expect(phase()).toBe("running");
+    touch("Duck", "pointerdown");
+    expect($("#runner").dataset.low).toBe("true");
+    touch("Duck", "pointerup");
+    expect($("#runner").dataset.low).toBe("false");
+  });
+
+  it("lets the down arrow scroll the page when nobody is playing", async () => {
+    await start();
+    expect(press("ArrowDown")).toBe(true); // Nothing cancelled it.
+    press(" ");
+    expect(press("ArrowDown")).toBe(false);
   });
 
   it("leaves Space to the other buttons", async () => {

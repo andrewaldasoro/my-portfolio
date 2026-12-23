@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { createGame, type Game, jump, score, step } from "./runner";
+import {
+  createGame,
+  DOG,
+  duck,
+  type Game,
+  jump,
+  KINDS,
+  type Kind,
+  score,
+  step,
+} from "./runner";
 
 /** Repeatable random numbers, so a failure can be replayed. */
 function seeded(seed: number) {
@@ -49,7 +59,7 @@ describe("jumping", () => {
 });
 
 describe("running", () => {
-  it("ends at the first letter when the dog never jumps again", () => {
+  it("ends at the first obstacle when the dog never jumps again", () => {
     const game = createGame(800);
     jump(game);
     run(game, 10);
@@ -79,7 +89,7 @@ describe("running", () => {
     expect(score(game)).toBeLessThan(5);
   });
 
-  it("forgets letters that have passed", () => {
+  it("forgets obstacles that have passed", () => {
     const game = createGame(800);
     jump(game);
     for (let i = 0; i < 60 * 60; i++) {
@@ -93,34 +103,112 @@ describe("running", () => {
 
   // A player with good timing must always be able to go on.
   it.each([320, 800, 1200])("can always be won at %ipx wide", (width) => {
+    const met = new Set<Kind>();
     for (let seed = 1; seed <= 25; seed++) {
       const game = createGame(width);
       const random = seeded(seed);
       jump(game);
       for (let t = 0; t < 90 && game.phase === "running"; t += FRAME) {
-        const next = game.obstacles.find((o) => o.x + o.width > 32);
-        if (next && next.x - 90 < game.speed * 0.12) jump(game);
+        const next = game.obstacles.find((o) => o.x + o.width > DOG.x);
+        const near = next ? next.x - DOG.x - DOG.width : Infinity;
+        const flying = next !== undefined && next.y > 0;
+        duck(game, flying && near < game.speed * 0.2);
+        if (next && !flying && near < game.speed * 0.12) jump(game);
         step(game, FRAME, random);
+        for (const o of game.obstacles) met.add(o.kind);
       }
       expect(game.phase, `seed ${seed}`).toBe("running");
+    }
+    expect([...met].sort()).toEqual(Object.keys(KINDS).sort());
+  });
+
+  it("starts with obstacles on the ground, to learn one thing at a time", () => {
+    for (let seed = 1; seed <= 50; seed++) {
+      const game = createGame(800);
+      const random = seeded(seed);
+      jump(game);
+      while (score(game) < 35) {
+        game.height = 400; // Floats over everything.
+        game.velocity = 0;
+        step(game, FRAME, random);
+        for (const o of game.obstacles) expect(o.y).toBe(0);
+      }
     }
   });
 });
 
-describe("letters", () => {
-  it("spell the message again and again, one word at a time", () => {
+describe("ducking", () => {
+  /** A game where one obstacle comes and the player does one thing. */
+  const meet = (kind: Kind, act: (game: Game, near: number) => void) => {
     const game = createGame(800);
-    const seen: Game["obstacles"] = [];
-    const random = seeded(7);
     jump(game);
-    while (seen.map((o) => o.text).join("").length < 24) {
-      game.height = 200; // Floats over everything.
-      game.velocity = 0;
-      step(game, FRAME, random);
-      for (const o of game.obstacles) if (!seen.includes(o)) seen.push(o);
+    run(game, 0.8);
+    game.obstacles = [{ kind, x: 400, ...KINDS[kind] }];
+    game.gap = 5000;
+    while (game.phase === "running" && game.obstacles.length > 0) {
+      act(game, (game.obstacles[0]?.x ?? 0) - DOG.x - DOG.width);
+      step(game, FRAME, seeded(1));
     }
-    const texts = seen.map((o) => o.text);
-    expect(texts.join("")).toMatch(/^GOODBOYLUCASGOODBOYLUCAS/);
-    for (const text of texts) expect("GOOD BOY LUCAS").toContain(text);
+    return game.phase;
+  };
+
+  it("passes under birds, which stop a standing dog", () => {
+    for (const kind of ["bird", "flock"] as const) {
+      expect(
+        meet(kind, () => {}),
+        kind,
+      ).toBe("over");
+      expect(
+        meet(kind, (game) => duck(game, true)),
+        kind,
+      ).toBe("running");
+    }
+  });
+
+  it("does not help against anything on the ground", () => {
+    for (const kind of ["hydrant", "bush", "cat"] as const)
+      expect(
+        meet(kind, (game) => duck(game, true)),
+        kind,
+      ).toBe("over");
+  });
+
+  it("is the only way past a flock", () => {
+    for (let early = 0; early < 300; early += 5)
+      expect(
+        meet("flock", (game, near) => {
+          if (near < early) jump(game);
+        }),
+        `jump ${early}px before`,
+      ).toBe("over");
+  });
+
+  it("brings a jump down sooner", () => {
+    const airtime = (low: boolean) => {
+      const game = createGame(800);
+      jump(game);
+      let time = 0;
+      do {
+        if (time > 0.1) duck(game, low);
+        step(game, FRAME, seeded(1));
+        time += FRAME;
+      } while (game.height > 0);
+      return time;
+    };
+    expect(airtime(true)).toBeLessThan(airtime(false) * 0.75);
+  });
+
+  it("holds back a jump until the dog stands up", () => {
+    const game = createGame(800);
+    jump(game);
+    run(game, 0.8);
+    duck(game, true);
+    jump(game);
+    run(game, 0.1);
+    expect(game.height).toBe(0);
+    duck(game, false);
+    jump(game);
+    run(game, 0.1);
+    expect(game.height).toBeGreaterThan(0);
   });
 });

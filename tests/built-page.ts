@@ -32,8 +32,14 @@ export const text = (element: Element) =>
   (element.textContent ?? "").replace(/\s+/g, " ").trim();
 
 export function button(name: string): HTMLButtonElement {
+  const label = (element: Element) => {
+    const copy = element.cloneNode(true) as Element;
+    for (const hidden of copy.querySelectorAll("[aria-hidden=true]"))
+      hidden.remove();
+    return element.getAttribute("aria-label") ?? text(copy);
+  };
   const found = [...document.querySelectorAll("button")].find(
-    (b) => (b.ariaLabel ?? b.getAttribute("aria-label") ?? text(b)) === name,
+    (b) => label(b) === name,
   );
   if (!found) throw new Error(`There is no button called ${name}`);
   return found;
