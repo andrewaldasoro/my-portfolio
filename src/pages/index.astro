@@ -28,8 +28,19 @@ const featured = projects.filter((project) => project.featured);
 
   <section>
     <h2>Now</h2>
-    <ul class="clear now">
-      {profile.now.map((item) => <li>{item}</li>)}
+    <ul class="now">
+      {
+        profile.now.map(({ doing, name, detail, slug }) => (
+          <li>
+            <a href={`/projects/${slug}/`}>
+              <span class="doing">{doing}</span>{" "}
+              <strong>{name}</strong>{" "}
+              <span class="detail">{detail}</span>
+              <span class="arrow" aria-hidden="true" />
+            </a>
+          </li>
+        ))
+      }
     </ul>
   </section>
 </Base>
@@ -100,9 +111,88 @@ const featured = projects.filter((project) => project.featured);
   }
 
   .now {
+    overflow: hidden;
+    border: 2px solid var(--color);
+    border-radius: 0.75rem;
+    background: var(--background-color);
+  }
+
+  :global(.spreading) .now {
+    background: none;
+  }
+
+  .now li + li {
+    border-top: 2px solid var(--color);
+  }
+
+  .now a {
     display: grid;
-    gap: 0.5rem;
-    width: fit-content;
+    grid-template-columns: 8.5rem auto 1fr auto;
+    align-items: baseline;
+    column-gap: 1rem;
+    padding: 1.1rem 1.5rem;
+    text-decoration: none;
+    transition:
+      background-color 0.2s,
+      color 0.2s;
+  }
+
+  .now a:is(:hover, :focus-visible) {
+    background: var(--color);
+    color: var(--background-color);
+  }
+
+  /* The card would cut an outline outside the row. */
+  .now a:focus-visible {
+    outline-color: var(--background-color);
+    outline-offset: -7px;
+  }
+
+  .doing {
+    font-weight: 600;
+  }
+
+  .now strong {
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+  }
+
+  .detail {
     font-size: 1.125rem;
+  }
+
+  .arrow {
+    grid-column: 4;
+    transition: translate 0.2s;
+  }
+
+  .arrow::before {
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1;
+    content: "→";
+  }
+
+  .now a:is(:hover, :focus-visible) .arrow {
+    translate: 0.4rem;
+  }
+
+  @media (width < 45rem) {
+    .now a {
+      grid-template-columns: 1fr auto;
+      padding: 1rem 1.25rem;
+    }
+
+    .now a > * {
+      grid-column: 1;
+    }
+
+    .now a > .arrow {
+      grid-row: 1 / span 3;
+      grid-column: 2;
+      align-self: center;
+    }
   }
 </style>

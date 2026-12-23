@@ -113,3 +113,19 @@ it("credits Lucas at the end of his page", () => {
   const last = document.querySelector("main p:last-of-type");
   expect(last && text(last)).toBe("In loving memory of Lucas");
 });
+
+it("links what Andrew is doing now to each project", () => {
+  open("/");
+  const rows = [...document.querySelectorAll<HTMLAnchorElement>(".now a")];
+  expect(rows.map((row) => row.getAttribute("href"))).toEqual([
+    "/projects/blinq/",
+    "/projects/quick-snip/",
+    "/projects/cron-toolkit/",
+  ]);
+  // Read aloud, each row is still a sentence.
+  expect(rows.map((row) => text(row))).toEqual([
+    "Building NetLiNQ EMS at BLiNQ Networks",
+    "Improving QuickSnip my screenshot tool for macOS",
+    "Maintaining cron-toolkit after its 1.0 release",
+  ]);
+});
