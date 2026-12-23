@@ -1,5 +1,5 @@
 // Fails the build when a generated page is incomplete or too heavy.
-import { globSync, readFileSync } from "node:fs";
+import { existsSync, globSync, readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 
 const dir = process.argv[2] ?? "dist";
@@ -19,6 +19,11 @@ const problems = [];
 let largest = 0;
 if (!pages.includes(`${dir}/404.html`))
   problems.push(`${dir}/404.html is missing`);
+
+// Amplify answers unknown addresses with plain text unless a function does it.
+const answer = ".amplify/compute/default/404.html";
+if (dir.startsWith(".amplify") && !existsSync(answer))
+  problems.push(`${answer} is missing: Amplify would ignore our 404 page`);
 
 // Shared files, such as the background worker, count toward every page.
 const shared = globSync(`${dir}/_astro/*.js`).map((file) => readFileSync(file));

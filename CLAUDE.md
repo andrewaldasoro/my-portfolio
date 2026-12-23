@@ -74,6 +74,6 @@ Playwright uses one worker on purpose. Starting many copies of Chrome made it cr
 
 ## Hosting
 
-The newer AWS Amplify (`amplify.app`), not Amplify Hosting (`amplifyapp.com`): their documentation and settings differ. `amplify.jsonc` holds the build settings. It runs `pnpm build:amplify`, which adds Amazon's Astro adapter and writes `.amplify/`; every page stays static and no server code is deployed. Without the adapter Amplify ignores `404.html`. That build replaces `dist/`, so run `pnpm build` again before the site tests. Static sites cannot set response headers there.
+The newer AWS Amplify (`amplify.app`), not Amplify Hosting (`amplifyapp.com`): their documentation and settings differ. `amplify.jsonc` holds the build settings. It runs `pnpm build:amplify`, which adds Amazon's Astro adapter and writes `.amplify/`. Amplify ignores the `404.html` of a static site, so that build is a "server" with every page prerendered: its only function answers unknown addresses with the 404 page. `check-dist.mjs` fails without it. That build replaces `dist/`, so run `pnpm build` again before the site tests.
 
 DNS is on Cloudflare. On `andrewaldasoro.com`, the `_atproto` TXT record is what verifies the Bluesky handle: keep it.
