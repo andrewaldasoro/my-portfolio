@@ -29,7 +29,7 @@ const [image] = projectImages(project);
     ) : project.code ? (
       <pre><code>{project.code}</code></pre>
     ) : (
-      <span aria-hidden="true">{project.stack.join(" ")}</span>
+      <span aria-hidden="true">{project.stack.slice(0, 4).join(" ")}</span>
     )
   }
 </div>
@@ -63,7 +63,7 @@ const [image] = projectImages(project);
     overflow-x: auto;
     padding: 1rem;
     font:
-      clamp(0.75rem, 3.4cqi, 1.1rem) / 1.6 ui-monospace,
+      clamp(0.75rem, 4cqi, 2rem) / 1.6 ui-monospace,
       Menlo,
       Consolas,
       monospace;
@@ -75,7 +75,7 @@ const [image] = projectImages(project);
 
   span {
     padding: 1.5rem;
-    font-size: 11cqi;
+    font-size: min(11cqi, 5rem);
     font-weight: 800;
     letter-spacing: -0.04em;
     line-height: 1;

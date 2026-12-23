@@ -64,9 +64,7 @@ test("letters follow the window size", async ({ page }) => {
       document.documentElement.clientWidth * Math.min(devicePixelRatio, 2),
     ),
   );
-  await expect
-    .poll(async () => (await letters(page)).width)
-    .toBe(width);
+  await expect.poll(async () => (await letters(page)).width).toBe(width);
   await drawn(page);
 });
 

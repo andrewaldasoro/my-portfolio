@@ -133,6 +133,12 @@ const preview =
     color: var(--color);
   }
 
+  /* Text needs less height than a screenshot. */
+  article > :global(.cover:not(:has(img))) {
+    aspect-ratio: auto;
+    padding: 2rem 0;
+  }
+
   .body {
     display: grid;
     gap: 3rem;

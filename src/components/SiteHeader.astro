@@ -27,7 +27,7 @@ const crumbs = segments.map((name, i) => ({
       <input
         type="text"
         aria-label="Type a page to open, such as projects"
-        placeholder="projects"
+        placeholder={segments.length === 0 ? "projects" : ".."}
         autocomplete="off"
         autocapitalize="none"
         spellcheck="false"
