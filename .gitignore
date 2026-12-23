@@ -1,64 +1,7 @@
-# IDEs and editors
-.idea/
-
-# System Files
-.DS_Store/
-
-### Amplify ###
-# AWS Amplify
-amplify/\#current-cloud-backend
-amplify/.config/local-*
-amplify/mock-data
-amplify/backend/amplify-meta.json
-amplify/backend/awscloudformation
-aws-exports.js
-awsconfiguration.json
-amplifyconfiguration.json
-amplify-build-config.json
-amplify-gradle-config.json
-amplifyxc.config
-
-### Angular ###
-# compiled output
-build/
+.DS_Store
+.astro/
 dist/
-tmp/
-app/**/*.js
-app/**/*.js.map
-
-# dependencies
 node_modules/
-bower_components/
-
-# misc
-.angular/
-.sass-cache/
-connect.lock/
-coverage/
-libpeerconnection.log/
-npm-debug.log
-testem.log
-typings/
-
-# e2e
-e2e/*.js
-e2e/*.map
-
-# dev
-src/environments/environment.development.ts
-
-### Windows ###
-# Windows thumbnail cache files
-Thumbs.db
-Thumbs.db:encryptable
-ehthumbs.db
-ehthumbs_vista.db
-
-# Dump file
-*.stackdump
-
-# Folder config file
-[Dd]esktop.ini
-
-# Recycle Bin used on file shares
-$RECYCLE.BIN/
+playwright-report/
+test-results/
+.env*
