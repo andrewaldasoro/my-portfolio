@@ -1,0 +1,23 @@
+---
+import Lost from "../components/Lost.astro";
+import { profile } from "../data/profile";
+import Base from "../layouts/Base.astro";
+---
+
+<Base
+  title={`No connection | ${profile.name}`}
+  description="Shown when there is no internet connection."
+  background="#a9c1cf"
+  noindex
+>
+  <Lost title="This page drifted away" word="OFF" ink="NOSIGNAL" gravity={0}>
+    <p>
+      You are offline. The page comes back by itself with your connection. Until
+      then, the letters are yours to push around.
+    </p>
+  </Lost>
+</Base>
+
+<script>
+  addEventListener("online", () => location.reload());
+</script>

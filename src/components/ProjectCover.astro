@@ -2,6 +2,7 @@
 import { Picture } from "astro:assets";
 import type { Project } from "../data/types";
 import { projectImages } from "../lib/images";
+import ProjectArt, { drawings } from "./ProjectArt.astro";
 
 interface Props {
   project: Project;
@@ -29,6 +30,8 @@ const [image] = projectImages(project);
       />
     ) : project.code ? (
       <pre><code>{project.code}</code></pre>
+    ) : drawings.includes(project.slug) ? (
+      <ProjectArt slug={project.slug} />
     ) : (
       <span aria-hidden="true">{project.stack.slice(0, 4).join(" ")}</span>
     )

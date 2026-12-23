@@ -16,13 +16,15 @@
     "check": "astro check",
     "lint": "biome check",
     "test": "vitest run --dir src",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "verify": "node scripts/verify.mjs"
   },
   "dependencies": {
     "astro": "^7.5.3"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@axe-core/playwright": "^4.14.1",
     "@biomejs/biome": "^2.6.11",
     "@playwright/test": "^1.66.1",
     "@types/node": "^24.19.5",

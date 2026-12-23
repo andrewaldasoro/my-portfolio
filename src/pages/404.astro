@@ -1,28 +1,44 @@
 ---
+import Lost from "../components/Lost.astro";
 import { profile } from "../data/profile";
 import Base from "../layouts/Base.astro";
 ---
 
 <Base
   title={`Page not found | ${profile.name}`}
-  description="This page does not exist."
+  description="This page does not exist, or it fell apart."
   background="#ff6347"
+  noindex
 >
-  <h1>Error404</h1>
-  <p class="clear">
-    There is nothing at this address. Try the <a href="/">home page</a> or
-    <a href="/projects/">my projects</a>.
-  </p>
+  <Lost
+    title="This page fell apart"
+    word="404"
+    ink="NOTFOUND"
+    useAddress
+    gravity={2000}
+  >
+    <p>
+      There is nothing left at <strong id="missing">this address</strong>. The{" "}
+      <a href="/">home page</a> and <a href="/projects/">my projects</a> are
+      safe.
+    </p>
+  </Lost>
 </Base>
 
 <style>
-  h1 {
-    margin: 3rem 0 1.5rem;
-    font-size: clamp(3.5rem, 15vw, 10rem);
-  }
-
-  p {
-    width: fit-content;
-    font-size: 1.35rem;
+  #missing {
+    overflow-wrap: anywhere;
   }
 </style>
+
+<script>
+  const missing = document.querySelector("#missing");
+  if (missing) {
+    missing.textContent = location.pathname;
+    try {
+      missing.textContent = decodeURI(location.pathname);
+    } catch {
+      // Not valid text once decoded: keep it as it was typed.
+    }
+  }
+</script>
