@@ -1,5 +1,6 @@
 import { BODY, COAT, LEGS, LOW_BODY, LOW_LEGS, WAG } from "../lib/lucas";
 import { BIRD, BUSH, CAT, FLOCK, HYDRANT, INK } from "../lib/obstacles";
+import { pixelText } from "../lib/pixel-font";
 import {
   createGame,
   DOG,
@@ -42,6 +43,8 @@ if (
   let last = 0;
   let endedAt = 0;
   let best = readBest();
+  /** The score to beat in this run. */
+  let target = best;
   bestText.textContent = String(best);
 
   const draw = (now: number) => {
@@ -104,6 +107,18 @@ if (
     }
     drawLucas(ctx, game, ground - game.height, now, reducedMotion.matches);
 
+    // Blinks at every hundred, like the machines at the arcade.
+    const blink =
+      game.phase === "running" &&
+      !reducedMotion.matches &&
+      points >= 100 &&
+      points % 100 < 12 &&
+      Math.floor(now / 200) % 2 === 1;
+    drawScore(ctx, "SCORE", points, 16, "left", blink);
+    const record = target > 0 && points > target;
+    const label = record ? "NEW BEST" : "BEST";
+    drawScore(ctx, label, Math.max(best, points), width - 16, "right", false);
+
     if (pointsText.textContent !== String(points))
       pointsText.textContent = String(points);
   };
@@ -144,6 +159,7 @@ if (
     if (game.phase === "over") {
       if (performance.now() - endedAt < RESTART_DELAY) return;
       game = createGame(canvas.clientWidth);
+      target = best;
     }
     const starting = game.phase === "ready";
     jump(game);
@@ -152,6 +168,14 @@ if (
     last = performance.now();
     requestAnimationFrame(frame);
   };
+
+  // A focused game would get an outline at the next key. Leaving the last
+  // focused button also lets Space jump instead of pressing it.
+  button.parentElement?.addEventListener("mousedown", (event) => {
+    event.preventDefault();
+    if (document.activeElement instanceof HTMLElement)
+      document.activeElement.blur();
+  });
 
   const setLow = (low: boolean) => {
     duck(game, low);
@@ -271,13 +295,14 @@ function drawDots(
   colors: Record<string, string>,
   left: number,
   bottom: number,
+  dot = DOT,
 ) {
   // Ends every dot on a whole pixel of the screen, so no gaps show.
   const snap = (value: number) =>
     Math.round(value * devicePixelRatio) / devicePixelRatio;
-  const edge = (value: number) => snap(value * DOT);
+  const edge = (value: number) => snap(value * dot);
   const x0 = snap(left);
-  const y0 = snap(bottom - rows.length * DOT);
+  const y0 = snap(bottom - rows.length * dot);
   const before = ctx.fillStyle;
   rows.forEach((row, y) => {
     for (const { 0: dots, index } of row.matchAll(/([^.])\1*/g)) {
@@ -291,6 +316,41 @@ function drawDots(
     }
   });
   ctx.fillStyle = before;
+}
+
+/** A small label over a big number, with the leading zeros faint. */
+function drawScore(
+  ctx: CanvasRenderingContext2D,
+  label: string,
+  points: number,
+  x: number,
+  align: "left" | "right",
+  hidden: boolean,
+) {
+  const write = (text: string, bottom: number, dot: number, faint = 0) => {
+    const rows = pixelText(text);
+    const width = (rows[0]?.length ?? 0) * dot;
+    const left = align === "left" ? x : x - width;
+    const split = faint * 8;
+    ctx.globalAlpha = 0.25;
+    drawDots(
+      ctx,
+      rows.map((row) => row.slice(0, split)),
+      {},
+      left,
+      bottom,
+      dot,
+    );
+    ctx.globalAlpha = 1;
+    const solid = rows.map((row) => row.slice(split));
+    drawDots(ctx, solid, {}, left + split * dot, bottom, dot);
+  };
+  write(label, 28, 2);
+  // Both numbers must fit side by side on the narrowest phones.
+  const size = ctx.canvas.clientWidth < 320 ? 2.5 : 3;
+  const digits = String(points);
+  const zeros = Math.max(5 - digits.length, 0);
+  if (!hidden) write("0".repeat(zeros) + digits, 56, size, zeros);
 }
 
 function drawLucas(

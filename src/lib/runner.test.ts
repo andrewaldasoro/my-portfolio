@@ -89,6 +89,15 @@ describe("running", () => {
     expect(score(game)).toBeLessThan(5);
   });
 
+  // The first frame can carry a time from just before the press.
+  it("never runs backwards", () => {
+    const game = createGame(800);
+    jump(game);
+    step(game, -0.01, seeded(1));
+    expect(score(game)).toBe(0);
+    expect(game.distance).toBe(0);
+  });
+
   it("forgets obstacles that have passed", () => {
     const game = createGame(800);
     jump(game);

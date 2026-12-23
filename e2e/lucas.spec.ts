@@ -32,4 +32,16 @@ test("Lucas appears once the whole 404 is down, and can be played", async ({
   await page.waitForTimeout(600); // A late press must not restart it.
   await game.click();
   await expect(game).toHaveAttribute("data-phase", "running");
+
+  // No outline over the game, neither after a click nor with the keyboard,
+  // which underlines the text below instead.
+  await page.keyboard.press("Space");
+  await expect(game).not.toBeFocused();
+  await page.keyboard.press("Tab");
+  await game.focus();
+  await expect(game).toHaveCSS("outline-style", "none");
+  await expect(game.locator(".label")).toHaveCSS(
+    "text-decoration-line",
+    "underline",
+  );
 });

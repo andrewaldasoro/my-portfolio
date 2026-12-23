@@ -113,7 +113,7 @@ export function step(
   random: () => number = Math.random,
 ): void {
   if (game.phase !== "running") return;
-  const time = Math.min(seconds, MAX_STEP);
+  const time = Math.max(0, Math.min(seconds, MAX_STEP));
 
   const gravity = game.low ? GRAVITY * DIVE : GRAVITY;
   game.height += game.velocity * time - (gravity * time ** 2) / 2;

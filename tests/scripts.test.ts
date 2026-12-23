@@ -199,6 +199,20 @@ describe("the game", () => {
     expect(press("ArrowDown")).toBe(false);
   });
 
+  // A focused game gets an outline from the browser at the next key.
+  it("does not take the focus when clicked", async () => {
+    await start();
+    button("Colors").focus();
+    for (const target of [$("#runner"), button("Jump"), button("Duck")]) {
+      const click = new MouseEvent("mousedown", {
+        bubbles: true,
+        cancelable: true,
+      });
+      expect(target.dispatchEvent(click)).toBe(false);
+      expect(document.activeElement).toBe(document.body);
+    }
+  });
+
   it("leaves Space to the other buttons", async () => {
     await start();
     press(" ", button("Colors"));
