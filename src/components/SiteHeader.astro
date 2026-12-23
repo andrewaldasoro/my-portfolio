@@ -21,8 +21,12 @@ const crumbs = segments.map((name, i) => ({
         </>
       ))
     }
-    <span aria-hidden="true">/</span>
-    <form id="prompt" data-paths={JSON.stringify(paths)}>
+    <span class="end" aria-hidden="true">/</span>
+    <form
+      id="prompt"
+      data-base={crumbs.at(-1)?.href ?? "/"}
+      data-paths={JSON.stringify(paths)}
+    >
       <span class="hint" aria-hidden="true"></span>
       <input
         type="text"
@@ -64,8 +68,14 @@ const crumbs = segments.map((name, i) => ({
   }
 
   nav > a {
-    overflow: hidden;
+    flex: none;
     text-decoration: none;
+  }
+
+  /* Long names give way to the rest. */
+  nav > a:last-of-type:not(.home) {
+    flex: 0 1 auto;
+    overflow: hidden;
     text-overflow: ellipsis;
   }
 
@@ -85,6 +95,14 @@ const crumbs = segments.map((name, i) => ({
     max-width: 16rem;
   }
 
+  /* On phones the path needs the space more than the prompt does. */
+  @media (max-width: 480px) {
+    a:not(.home) ~ .end,
+    a:not(.home) ~ #prompt {
+      display: none;
+    }
+  }
+
   input,
   .hint {
     width: 100%;
@@ -98,14 +116,18 @@ const crumbs = segments.map((name, i) => ({
     position: absolute;
     inset: 0;
     overflow: hidden;
-    opacity: 0.6;
     pointer-events: none;
     white-space: pre;
   }
 
+  .hint :global(span) {
+    visibility: hidden;
+  }
+
   input::placeholder {
     color: inherit;
-    opacity: 0.6;
+    font-style: italic;
+    opacity: 1;
   }
 
   input:hover,

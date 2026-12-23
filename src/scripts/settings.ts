@@ -1,4 +1,5 @@
 import { randomColor, readableText } from "../lib/color";
+import { applySavedTheme } from "../lib/theme-init";
 
 const dialog = document.querySelector<HTMLDialogElement>("#settings");
 
@@ -29,4 +30,16 @@ document.querySelector("#change-color")?.addEventListener("click", () => {
   } catch {
     // Storage is blocked: the color lasts until the next page.
   }
+});
+
+/** Catches up with a color chosen on another page while this one waited. */
+function refreshTheme() {
+  if ("fixedTheme" in document.documentElement.dataset) return;
+  applySavedTheme();
+  document.dispatchEvent(new Event("themechange"));
+}
+
+document.addEventListener("prerenderingchange", refreshTheme);
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted) refreshTheme();
 });

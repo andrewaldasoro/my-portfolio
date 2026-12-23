@@ -1,14 +1,3 @@
-export const DEFAULT_BACKGROUND = "#f5ce4d";
-
-/** Normalizes a hex color to lowercase `#rrggbb`, or null when invalid. */
-export function parseColor(value: unknown): string | null {
-  if (typeof value !== "string") return null;
-  const hex = value.toLowerCase();
-  if (/^#[0-9a-f]{6}$/.test(hex)) return hex;
-  if (/^#[0-9a-f]{3}$/.test(hex)) return hex.replace(/[0-9a-f]/g, "$&$&");
-  return null;
-}
-
 export function randomColor(random: () => number = Math.random): string {
   const value = Math.floor(random() * 0x1000000);
   return `#${value.toString(16).padStart(6, "0")}`;

@@ -157,8 +157,13 @@ p {
   border-radius: 0;
 }
 
+.custom-cursor,
 .custom-cursor :not(dialog, dialog *) {
   cursor: none;
+}
+
+dialog {
+  cursor: default;
 }
 
 @view-transition {

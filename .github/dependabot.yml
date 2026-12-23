@@ -13,6 +13,10 @@ updates:
       - "dependencies"
       - "automated"
     open-pull-requests-limit: 1
+    ignore:
+      # @astrojs/check does not support TypeScript 7 yet
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
 
   # Keep GitHub Actions up to date
   - package-ecosystem: "github-actions"

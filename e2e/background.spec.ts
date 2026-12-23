@@ -96,6 +96,7 @@ test("letters come back after the GPU context is lost", async ({ page }) => {
 });
 
 test("the canvas is removed without WebGL2", async () => {
+  test.slow(); // Starts another browser.
   const browser = await chromium.launch({
     channel: "chrome",
     headless: false,
