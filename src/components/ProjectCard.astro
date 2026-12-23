@@ -1,0 +1,54 @@
+---
+import type { Project } from "../data/types";
+import ProjectCover from "./ProjectCover.astro";
+
+interface Props {
+  project: Project;
+  heading?: "h2" | "h3";
+  priority?: boolean;
+}
+
+const { project, heading: Heading = "h3", priority = false } = Astro.props;
+---
+
+<article>
+  <ProjectCover
+    project={project}
+    priority={priority}
+    sizes="(min-width: 1200px) 580px, (min-width: 720px) 50vw, 100vw"
+  />
+  <Heading>
+    <a href={`/projects/${project.slug}/`}>{project.title}</a>
+  </Heading>
+  <p class="clear">{project.summary}</p>
+</article>
+
+<style>
+  article {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 0.6rem;
+  }
+
+  h2,
+  h3 {
+    margin-top: 0.4rem;
+    font-size: 1.6rem;
+  }
+
+  a {
+    text-decoration: none;
+  }
+
+  /* The whole card opens the project. */
+  a::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+  }
+
+  article:hover a {
+    text-decoration: underline;
+  }
+</style>
