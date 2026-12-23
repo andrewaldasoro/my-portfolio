@@ -1,0 +1,89 @@
+---
+import { letterArt } from "../lib/letter-art";
+import SocialLinks from "./SocialLinks.astro";
+
+interface Props {
+  title: string;
+  /** Word drawn with letters, and the letters it is made of. */
+  word: string;
+  ink: string;
+  /** Writes the word with the letters of the address instead. */
+  useAddress?: boolean;
+  /** Pull on loose letters. Without it, they float. */
+  gravity: number;
+}
+
+const { title, word, ink, useAddress = false, gravity } = Astro.props;
+---
+
+<div class="lost">
+  <div
+    id="stage"
+    class="clear"
+    data-gravity={gravity}
+    data-ink={useAddress ? "address" : undefined}
+  >
+    <pre aria-hidden="true">{letterArt(word, ink)}</pre>
+    <canvas aria-hidden="true"></canvas>
+  </div>
+  <button type="button" id="stage-toggle">Knock it all down</button>
+  <div class="text clear">
+    <h1>{title}</h1>
+    <slot />
+  </div>
+  <SocialLinks />
+</div>
+
+<style>
+  .lost {
+    display: grid;
+    justify-items: start;
+    gap: 1.75rem;
+    padding: 1.5rem 0;
+    container-type: inline-size;
+  }
+
+  #stage {
+    --cell: min(100cqi / 34, 1.6rem);
+
+    position: relative;
+    width: 100%;
+    touch-action: pan-y;
+    user-select: none;
+  }
+
+  /* One character is 0.6em wide and 1.75 times as tall. */
+  pre {
+    width: fit-content;
+    font:
+      800 calc(var(--cell) / 0.602) / calc(var(--cell) * 1.75) ui-monospace,
+      Menlo,
+      Consolas,
+      monospace;
+  }
+
+  #stage[data-ready] pre {
+    visibility: hidden;
+  }
+
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .text {
+    display: grid;
+    gap: 0.75rem;
+    font-size: 1.25rem;
+  }
+
+  h1 {
+    font-size: clamp(2.25rem, 7cqi, 4.5rem);
+  }
+</style>
+
+<script>
+  import "../scripts/stage";
+</script>

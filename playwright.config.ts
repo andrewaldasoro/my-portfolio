@@ -11,6 +11,8 @@ export default defineConfig({
     channel: "chrome",
     headless: false,
     actionTimeout: 2_500,
+    // Only the offline test needs it, and it hides requests from the others.
+    serviceWorkers: "block",
   },
   webServer: {
     command: "pnpm build && pnpm preview --port 4322 --ignore-lock",

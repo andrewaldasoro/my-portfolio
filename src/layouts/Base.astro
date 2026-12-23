@@ -12,9 +12,17 @@ interface Props {
   image?: string | undefined;
   /** Fixed background for this page, instead of the visitor's color. */
   background?: string;
+  /** Keeps the page out of search results. */
+  noindex?: boolean;
 }
 
-const { title, description, image = "/og.png", background } = Astro.props;
+const {
+  title,
+  description,
+  image = "/og.png",
+  background,
+  noindex = false,
+} = Astro.props;
 const url = new URL(Astro.url.pathname, Astro.site).href;
 const imageUrl = new URL(image, Astro.site).href;
 const fixedTheme =
@@ -35,6 +43,7 @@ const speculationRules = JSON.stringify({
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="author" content={profile.name} />
+    {noindex && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={url} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta property="og:type" content="website" />

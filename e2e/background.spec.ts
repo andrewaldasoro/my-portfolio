@@ -1,4 +1,5 @@
-import { chromium, expect, type Page, test } from "@playwright/test";
+import { chromium, type Page } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 /** What the letter canvas shows right now, and whether it matches its size. */
 const letters = (page: Page) =>

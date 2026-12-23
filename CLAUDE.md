@@ -9,6 +9,7 @@ Portfolio at https://andrewaldasoro.com, an add-on to Andrew Aldasoro's resume f
 pnpm only; the version is pinned by `packageManager`. Node version is in `.nvmrc`.
 
 ```bash
+pnpm verify         # every check below, prints only failures; run it before each commit
 pnpm dev
 pnpm build          # astro build, then scripts/check-dist.mjs (metadata and JavaScript budget)
 pnpm check          # types, including .astro files
@@ -27,7 +28,7 @@ TypeScript stays on 6 until `@astrojs/check` accepts 7.
 
 ## Architecture
 
-- `src/data/`: all content, typed. Pages, home cards and navbar completion derive from `projects.ts`; `data.test.ts` enforces the content rules. The first image of a project is its cover; without images the cover shows `code` or the stack.
+- `src/data/`: all content, typed. Pages, home cards and navbar completion derive from `projects.ts`; `data.test.ts` enforces the content rules. The first image of a project is its cover; without images the cover shows a drawing from `ProjectArt.astro`, `code` or the stack.
 - `src/lib/`: pure logic, unit-tested, no DOM.
 - `src/scripts/`: browser behavior, covered by `e2e/`. Small enough that Astro inlines it, and the CSS, into each page.
 
@@ -35,11 +36,21 @@ TypeScript stays on 6 until `@astrojs/check` accepts 7.
 
 **Background.** `background.ts` hands a canvas to `background.worker.ts`, which draws all letters in one instanced WebGL2 call. The shader derives position, letter and fade from `gl_InstanceID`, so no per-letter data is uploaded, and the clock and hash are absolute so the pattern matches from page to page. Without WebGL2 in workers the canvas is removed.
 
+**404 and offline.** Both use `Lost.astro`: a word made of letters that fall (`gravity`) or drift (0) when touched. The physics are in `src/lib/loose-letters.ts`, the drawing and input in `src/scripts/stage.ts`. `service-worker.js` only serves `/offline/` when a page cannot load, and is not registered in development. `trailingSlash` stays `"ignore"`: with `"always"`, Astro answers `/nope` with its own 404 page.
+
 **Text over the letters.** Give anything that has to be read the `clear` class.
 
 **Navigation.** Real page loads with native cross-document view transitions; `ProjectCover` sets a shared `view-transition-name` per project. Chromium prerenders hovered links through speculation rules, so scripts may run before the page is visible. URLs end with `/`.
 
 **Custom cursor.** Created only for a mouse. The native cursor is hidden by a class added on the first move, and is kept inside dialogs because they render above everything. Mark large text with `data-cursor="text"`.
+
+## Design
+
+Everything visible is custom, with no framework or browser default pages. Andrew likes something playful in unexpected places, made from the site's own idea (letters, random color) and not copied from others. Every such detail also works with a keyboard and respects reduced motion.
+
+## Tests
+
+Browser tests import `test` from `e2e/fixtures.ts`, which fails any test whose page logs an error. `quality.spec.ts` checks accessibility and dead links on every page. Playwright blocks the service worker except in the offline test.
 
 ## Content rules
 

@@ -53,4 +53,15 @@ const { project, heading: Heading = "h3", priority = false } = Astro.props;
   article:hover a {
     text-decoration: underline;
   }
+
+  article :global(.cover) {
+    transition:
+      translate 0.25s,
+      box-shadow 0.25s;
+  }
+
+  article:is(:hover, :focus-within) :global(.cover) {
+    box-shadow: 0.5rem 0.5rem 0 var(--color);
+    translate: -0.25rem -0.25rem;
+  }
 </style>

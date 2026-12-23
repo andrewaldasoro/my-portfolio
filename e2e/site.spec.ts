@@ -1,5 +1,8 @@
-import { expect, type Page, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { contrastRatio } from "../src/lib/color";
+import { expect, test } from "./fixtures";
+
+test.use({ allowErrors: /status of 404/ });
 
 const theme = (page: Page) =>
   page.evaluate(() => {
@@ -44,7 +47,7 @@ test.describe("navbar", () => {
     await prompt(page).fill("nope");
     await page.keyboard.press("Enter");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-      "Error404",
+      "This page fell apart",
     );
   });
 });

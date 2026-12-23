@@ -3,7 +3,7 @@ import { paths } from "../data/paths";
 
 const segments = Astro.url.pathname
   .split("/")
-  .filter((part) => part !== "" && part !== "404");
+  .filter((part) => !["", "404", "offline"].includes(part));
 const crumbs = segments.map((name, i) => ({
   name,
   href: `/${segments.slice(0, i + 1).join("/")}/`,
@@ -167,4 +167,5 @@ const crumbs = segments.map((name, i) => ({
   import "../scripts/settings";
   import "../scripts/cursor";
   import "../scripts/background";
+  import "../scripts/offline";
 </script>

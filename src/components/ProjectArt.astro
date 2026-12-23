@@ -1,0 +1,84 @@
+---
+export const drawings = ["blinq", "emergency-dispatch"];
+
+interface Props {
+  slug: string;
+}
+
+const { slug } = Astro.props;
+---
+
+<svg viewBox="0 0 320 200" aria-hidden="true">
+  {
+    slug === "blinq" ? (
+      <>
+        <path class="thin" d="M0 172q60-26 130-10t190-14" />
+        <path d="M160 66l-26 100M160 66l26 100M153 93h14M146 120h28M139 146h42M153 93l21 27-35 26M167 93l-21 27 35 26" />
+        <circle class="fill" cx="160" cy="56" r="8" />
+        <g class="waves">
+          <path d="M138 38a28 28 0 0 0 0 36M182 38a28 28 0 0 1 0 36" />
+          <path d="M122 25a48 48 0 0 0 0 62M198 25a48 48 0 0 1 0 62" />
+          <path d="M106 12a68 68 0 0 0 0 88M214 12a68 68 0 0 1 0 88" />
+        </g>
+        <path d="M32 160v-22l18-15 18 15v22zM249 154v-24l18-15 18 15v24zM50 123v-12M267 115v-12" />
+        <circle class="fill" cx="50" cy="110" r="4" />
+        <circle class="fill" cx="267" cy="99" r="4" />
+      </>
+    ) : (
+      <g transform="translate(0 28)">
+        <path class="thin" d="M0-8l320-24M0 45l320-22M0 100l320-22M0 158l320-22M49-30l21 230M123-30l21 230M197-30l21 230M271-30l21 230" />
+        <path class="route" d="M66 153l73-5-5-57 74-5-5-57 72-5" />
+        <circle class="fill" cx="66" cy="153" r="9" />
+        <g class="waves">
+          <circle cx="275" cy="24" r="12" />
+          <circle cx="275" cy="24" r="21" />
+        </g>
+        <path class="fill" d="M275 34c-12-15-16-20-16-27a16 16 0 0 1 32 0c0 7-4 12-16 27z" transform="translate(0 -10)" />
+      </g>
+    )
+  }
+</svg>
+
+<style>
+  svg {
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 4;
+  }
+
+  .thin {
+    opacity: 0.45;
+    stroke-width: 2;
+  }
+
+  .fill {
+    fill: currentColor;
+  }
+
+  .route {
+    stroke-dasharray: 1 10;
+    stroke-width: 6;
+  }
+
+  .waves > * {
+    animation: pulse 2.4s infinite;
+  }
+
+  .waves > :nth-child(2) {
+    animation-delay: 0.3s;
+  }
+
+  .waves > :nth-child(3) {
+    animation-delay: 0.6s;
+  }
+
+  @keyframes pulse {
+    50% {
+      opacity: 0.2;
+    }
+  }
+</style>

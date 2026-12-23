@@ -15,6 +15,7 @@ const required = {
 
 const pages = globSync("dist/**/*.html");
 const problems = [];
+let largest = 0;
 if (!pages.includes("dist/404.html")) problems.push("dist/404.html is missing");
 
 // Shared files, such as the background worker, count toward every page.
@@ -25,16 +26,23 @@ for (const page of pages) {
   for (const [name, pattern] of Object.entries(required))
     if (!pattern.test(html)) problems.push(`${page} has no ${name}`);
 
+  // Astro drops the space at the end of a line of text: write {" "} there.
+  const glued = html.match(/[\w.,]<a [^>]*>[^<]*|<\/a>\w+/);
+  if (glued) problems.push(`${page} has words stuck together: ${glued[0]}`);
+
   const inline = [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(
     (match) => Buffer.from(match[1]),
   );
   const size = gzipSync(Buffer.concat([...inline, ...shared])).length;
   if (size > MAX_JS)
     problems.push(`${page} has ${size} bytes of JavaScript, over ${MAX_JS}`);
-  console.log(`${page}: ${(size / 1000).toFixed(1)} kB of JavaScript`);
+  largest = Math.max(largest, size);
 }
 
 if (problems.length > 0) {
   console.error(problems.join("\n"));
   process.exit(1);
 }
+console.log(
+  `${pages.length} pages, at most ${(largest / 1000).toFixed(1)} kB of JavaScript`,
+);

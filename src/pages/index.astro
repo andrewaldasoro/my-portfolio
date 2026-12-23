@@ -10,7 +10,10 @@ const featured = projects.filter((project) => project.featured);
 
 <Base title={`${profile.name}, full-stack developer`} description={profile.intro}>
   <section class="hero">
-    <h1 data-cursor="text">{profile.name}</h1>
+    <div class="name">
+      <p class="hello clear"><span aria-hidden="true">👋</span> Hi, I'm</p>
+      <h1 data-cursor="text">{profile.name}</h1>
+    </div>
     <p class="clear">{profile.intro}</p>
     <SocialLinks />
   </section>
@@ -46,6 +49,31 @@ const featured = projects.filter((project) => project.featured);
     font-weight: 800;
     letter-spacing: -0.05em;
     line-height: 0.9;
+  }
+
+  .hero .hello {
+    width: fit-content;
+    margin-bottom: 1rem;
+    font-weight: 600;
+  }
+
+  .hello span {
+    display: inline-block;
+    margin-right: 0.3em;
+    animation: wave 1.2s 0.6s;
+    transform-origin: 70% 70%;
+  }
+
+  @keyframes wave {
+    20%,
+    60% {
+      rotate: 18deg;
+    }
+
+    40%,
+    80% {
+      rotate: -10deg;
+    }
   }
 
   .hero p {
