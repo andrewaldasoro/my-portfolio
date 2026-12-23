@@ -1,0 +1,9 @@
+{
+  // Read by the newer AWS Amplify. It wins over the settings in the console.
+  "name": "my-portfolio",
+  "deploy": {
+    "install": "pnpm install --frozen-lockfile",
+    "build": "pnpm build:amplify",
+    "output_directory": ".amplify"
+  }
+}

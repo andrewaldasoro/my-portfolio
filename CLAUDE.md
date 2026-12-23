@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Portfolio at https://andrewaldasoro.com, an add-on to Andrew Aldasoro's resume for recruiters. Static Astro site on AWS Amplify Hosting. Speed is a feature: no UI framework, no browser dependencies, under 10 kB of compressed JavaScript per page.
+Portfolio at https://andrewaldasoro.com, an add-on to Andrew Aldasoro's resume for recruiters. Static Astro site on AWS Amplify. Speed is a feature: no UI framework, no browser dependencies, under 10 kB of compressed JavaScript per page.
 
 ## Commands
 
@@ -74,4 +74,6 @@ Playwright uses one worker on purpose. Starting many copies of Chrome made it cr
 
 ## Hosting
 
-`amplify.yml` builds, `customHttp.yml` sets headers. The 404 rule (`/<*>` to `/404.html`, type 404) lives in the Amplify console; an SPA rewrite to `/index.html` there would hide the real pages. On `andrewaldasoro.com`, the `_atproto` TXT record is what verifies the Bluesky handle: keep it.
+The newer AWS Amplify (`amplify.app`), not Amplify Hosting (`amplifyapp.com`): their documentation and settings differ. `amplify.jsonc` holds the build settings. It runs `pnpm build:amplify`, which adds Amazon's Astro adapter and writes `.amplify/`; every page stays static and no server code is deployed. Without the adapter Amplify ignores `404.html`. That build replaces `dist/`, so run `pnpm build` again before the site tests. Static sites cannot set response headers there.
+
+DNS is on Cloudflare. On `andrewaldasoro.com`, the `_atproto` TXT record is what verifies the Bluesky handle: keep it.

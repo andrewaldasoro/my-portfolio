@@ -12,6 +12,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build && node scripts/check-dist.mjs",
+    "build:amplify": "DEPLOY_TO=amplify astro build && node scripts/check-dist.mjs .amplify/static",
     "preview": "astro preview",
     "check": "astro check",
     "lint": "biome check",
@@ -20,6 +21,7 @@
     "verify": "node scripts/verify.mjs"
   },
   "dependencies": {
+    "@aws-amplifygen3/adapter-astro": "^1.0.2",
     "astro": "^7.5.3"
   },
   "devDependencies": {
