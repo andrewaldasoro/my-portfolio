@@ -26,6 +26,11 @@ for (const page of pages) {
   for (const [name, pattern] of Object.entries(required))
     if (!pattern.test(html)) problems.push(`${page} has no ${name}`);
 
+  // Code shared by two scripts of a page moves to a file, which the offline
+  // copy of the page would miss. Import it from one of them only.
+  if (/<script[^>]* src=/.test(html))
+    problems.push(`${page} loads a script file instead of inlining it`);
+
   // Astro drops the space at the end of a line of text: write {" "} there.
   const glued = html.match(/[\w.,]<a [^>]*>[^<]*|<\/a>\w+/);
   if (glued) problems.push(`${page} has words stuck together: ${glued[0]}`);

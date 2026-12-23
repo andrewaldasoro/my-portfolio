@@ -10,6 +10,7 @@ const pages = [
   "/projects/",
   "/format-text/",
   "/offline/",
+  "/dog/",
   "/nope/",
   ...projects.map((project) => `/projects/${project.slug}/`),
 ];

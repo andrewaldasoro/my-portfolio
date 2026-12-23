@@ -32,17 +32,21 @@ TypeScript stays on 6 until `@astrojs/check` accepts 7.
 - `src/lib/`: pure logic, unit-tested, no DOM.
 - `src/scripts/`: browser behavior, covered by `e2e/`. Small enough that Astro inlines it, and the CSS, into each page.
 
-**Theme.** `--background-color` and `--color` on `<html>` drive every color. Backgrounds are random; text is black or white, whichever contrasts more (`readableText`). `applySavedTheme` runs inline in `<head>` before the first paint: its source is stringified, so it cannot reference anything outside its own body, and a test keeps its math equal to `readableText`. A page can fix its colors with `Base`'s `background` prop, as the 404 does. `settings.ts` announces changes with a `themechange` event on `document`.
+**Theme.** `--background-color` and `--color` on `<html>` drive every color. Backgrounds are random; text is black or white, whichever contrasts more (`readableText`). `applySavedTheme` runs inline in `<head>` before the first paint: its source is stringified, so it cannot reference anything outside its own body, and a test keeps its math equal to `readableText`. A page can fix its colors with `Base`'s `background` prop, as the 404 does. `colors.ts` runs the palette in the navbar (`src/data/palette.ts`) and announces changes with a `themechange` event on `document`.
 
 **Background.** `background.ts` hands a canvas to `background.worker.ts`, which draws all letters in one instanced WebGL2 call. The shader derives position, letter and fade from `gl_InstanceID`, so no per-letter data is uploaded, and the clock and hash are absolute so the pattern matches from page to page. Without WebGL2 in workers the canvas is removed.
 
-**404 and offline.** Both use `Lost.astro`: a word made of letters that fall (`gravity`) or drift (0) when touched. The physics are in `src/lib/loose-letters.ts`, the drawing and input in `src/scripts/stage.ts`. `service-worker.js` only serves `/offline/` when a page cannot load, and is not registered in development. `trailingSlash` stays `"ignore"`: with `"always"`, Astro answers `/nope` with its own 404 page.
+**404 and offline.** Both use `Lost.astro`: a word made of letters that fall (`gravity`) or drift (0) when touched. The physics are in `src/lib/loose-letters.ts`, the drawing and input in `src/scripts/stage.ts`. `service-worker.js` only serves `/offline/` (or `/dog/`) when a page cannot load, and is not registered in development. `trailingSlash` stays `"ignore"`: with `"always"`, Astro answers `/nope` with its own 404 page.
+
+**Easter egg.** `/dog/` is a hidden game (rules in `src/lib/runner.ts`). It opens by typing `dog` in the navbar, or from the dog that walks in once every letter of the 404 is down. Keep it out of `paths.ts` so the navbar gives no hint.
+
+**Inline scripts.** Pages must not load script files, or the saved offline copy breaks; `check-dist.mjs` enforces it. Code imported by two scripts of one page becomes a file: import it from one of them.
 
 **Text over the letters.** Give anything that has to be read the `clear` class.
 
 **Navigation.** Real page loads with native cross-document view transitions; `ProjectCover` sets a shared `view-transition-name` per project. Chromium prerenders hovered links through speculation rules, so scripts may run before the page is visible. URLs end with `/`.
 
-**Custom cursor.** Created only for a mouse. The native cursor is hidden by a class added on the first move, and is kept inside dialogs because they render above everything. Mark large text with `data-cursor="text"`.
+**Custom cursor.** Created only for a mouse. The native cursor is hidden by a class added on the first move, and is kept inside popovers because they render above everything. Mark large text with `data-cursor="text"`.
 
 ## Design
 

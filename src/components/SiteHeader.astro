@@ -1,5 +1,6 @@
 ---
 import { paths } from "../data/paths";
+import ColorPalette from "./ColorPalette.astro";
 
 const segments = Astro.url.pathname
   .split("/")
@@ -41,11 +42,7 @@ const crumbs = segments.map((name, i) => ({
       />
     </form>
   </nav>
-  <button type="button" id="settings-button" aria-label="Settings">⚙️</button>
-  <dialog id="settings" aria-label="Settings">
-    <button type="button" id="change-color">Change color</button>
-    <form method="dialog"><button>Close</button></form>
-  </dialog>
+  <ColorPalette />
 </header>
 
 <style>
@@ -81,11 +78,6 @@ const crumbs = segments.map((name, i) => ({
 
   nav > a:hover {
     text-decoration: underline;
-  }
-
-  .home,
-  #settings-button {
-    flex: none;
   }
 
   #prompt {
@@ -135,36 +127,11 @@ const crumbs = segments.map((name, i) => ({
     border-color: currentColor;
     outline: none;
   }
-
-  #settings-button {
-    border: 0;
-    background: none;
-    padding: 0.25rem;
-  }
-
-  dialog {
-    margin: auto;
-    border: 2px solid var(--color);
-    border-radius: 0.75rem;
-    background: var(--background-color);
-    color: var(--color);
-    padding: 2rem;
-  }
-
-  dialog[open] {
-    display: grid;
-    gap: 1rem;
-    justify-items: center;
-  }
-
-  dialog::backdrop {
-    background: rgb(0 0 0 / 0.4);
-  }
 </style>
 
 <script>
   import "../scripts/navbar";
-  import "../scripts/settings";
+  import "../scripts/colors";
   import "../scripts/cursor";
   import "../scripts/background";
   import "../scripts/offline";

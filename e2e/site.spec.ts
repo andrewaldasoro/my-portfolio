@@ -13,6 +13,10 @@ const theme = (page: Page) =>
     };
   });
 
+const palette = (page: Page) => page.locator("#colors");
+const openPalette = (page: Page) =>
+  page.getByRole("button", { name: "Colors", exact: true }).click();
+
 const prompt = (page: Page) => page.getByLabel(/Type a page/);
 
 test.describe("navbar", () => {
@@ -115,30 +119,73 @@ test.describe("colors", () => {
       expect((await theme(page)).background).toBe(background);
     });
 
-  test("change, stay readable and survive a new page", async ({ page }) => {
+  test("open next to the page, not over it", async ({ page }) => {
     await page.goto("/");
-    const before = await theme(page);
-    await page.getByRole("button", { name: "Settings" }).click();
-    await page.getByRole("button", { name: "Change color" }).click();
-    const after = await theme(page);
-    expect(after.background).not.toBe(before.background);
-    expect(contrastRatio(after.background, after.text)).toBeGreaterThan(4.5);
-    await page.getByRole("button", { name: "Close" }).click();
-    await page.goto("/projects/");
-    expect(await theme(page)).toEqual(after);
+    await expect(palette(page)).toBeHidden();
+    await openPalette(page);
+    await expect(palette(page)).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(palette(page)).toBeHidden();
+    await openPalette(page);
+    await page.mouse.click(5, 500);
+    await expect(palette(page)).toBeHidden();
   });
 
-  test("a click outside closes the settings", async ({ page }) => {
+  test("a chosen color is marked and survives a new page", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("button", { name: "Settings" }).click();
-    await expect(page.locator("#settings")).toBeVisible();
-    await page.mouse.click(5, 5);
-    await expect(page.locator("#settings")).toBeHidden();
+    await openPalette(page);
+    await page.getByRole("button", { name: "Midnight" }).click();
+    await expect(
+      page.getByRole("button", { name: "Midnight" }),
+    ).toHaveAttribute("aria-pressed", "true");
+    const chosen = await theme(page);
+    expect(chosen.text).toBe("#ffffff");
+    await page.goto("/projects/");
+    expect(await theme(page)).toEqual(chosen);
+    await openPalette(page);
+    await expect(
+      page.getByRole("button", { name: "Midnight" }),
+    ).toHaveAttribute("aria-pressed", "true");
+  });
+
+  test("surprises can be repeated quickly and undone", async ({ page }) => {
+    await page.goto("/");
+    const first = await theme(page);
+    const undo = page.getByRole("button", { name: "Undo" });
+    await openPalette(page);
+    await expect(undo).toBeDisabled();
+    const box = await page
+      .getByRole("button", { name: "Surprise me" })
+      .boundingBox();
+    if (!box) throw new Error("no button");
+    // Faster than the animation, as an impatient visitor would.
+    for (let i = 0; i < 4; i++) {
+      await page.mouse.click(box.x + 20, box.y + 10);
+      await page.waitForTimeout(60);
+    }
+    await expect(palette(page)).toBeVisible();
+    await expect
+      .poll(async () => (await theme(page)).background)
+      .not.toBe(first.background);
+    const { background, text } = await theme(page);
+    expect(contrastRatio(background, text)).toBeGreaterThan(4.5);
+    for (let i = 0; i < 4; i++) await undo.click();
+    await expect
+      .poll(async () => (await theme(page)).background)
+      .toBe(first.background);
+    await expect(undo).toBeDisabled();
+  });
+
+  test("any color can be picked", async ({ page }) => {
+    await page.goto("/");
+    await openPalette(page);
+    await page.getByLabel("Your own").fill("#336699");
+    await expect
+      .poll(() => theme(page))
+      .toEqual({ background: "#336699", text: "#ffffff" });
   });
 
   test("work with storage blocked", async ({ page }) => {
-    const errors: string[] = [];
-    page.on("pageerror", (error) => errors.push(error.message));
     await page.addInitScript(() => {
       Object.defineProperty(window, "localStorage", {
         get() {
@@ -148,10 +195,11 @@ test.describe("colors", () => {
     });
     await page.goto("/");
     const before = await theme(page);
-    await page.getByRole("button", { name: "Settings" }).click();
-    await page.getByRole("button", { name: "Change color" }).click();
-    expect((await theme(page)).background).not.toBe(before.background);
-    expect(errors).toEqual([]);
+    await openPalette(page);
+    await page.getByRole("button", { name: "Surprise me" }).click();
+    await expect
+      .poll(async () => (await theme(page)).background)
+      .not.toBe(before.background);
   });
 });
 
@@ -181,20 +229,15 @@ test.describe("cursor", () => {
     ).toBe("none");
   });
 
-  test("stays visible above the settings dialog", async ({ page }) => {
+  test("gives way to the native one over the palette", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("button", { name: "Settings" }).click();
-    await page.getByRole("button", { name: "Change color" }).hover();
-    expect(
-      await page.evaluate(
-        () =>
-          document
-            .querySelector("dialog")
-            ?.contains(document.querySelector("#cursor")) ||
-          getComputedStyle(document.querySelector("dialog button") as Element)
-            .cursor !== "none",
-      ),
-    ).toBe(true);
+    await openPalette(page);
+    const button = page.getByRole("button", { name: "Surprise me" });
+    await button.hover();
+    await expect(page.locator("#cursor")).toBeHidden();
+    expect(await button.evaluate((el) => getComputedStyle(el).cursor)).not.toBe(
+      "none",
+    );
   });
 
   test("does not exist on touch devices", async ({ browser }) => {

@@ -1,16 +1,20 @@
-// Shows /offline/ when a page cannot load. Everything else uses the network.
+// Shows /offline/ when a page cannot load, and keeps the dog available. Everything else uses the network.
 // `VERSION` is added by src/pages/sw.js.ts.
 const CACHE = `offline-${VERSION}`;
 const FILES = /\/(?:_astro\/[\w.-]+\.js|icons\.svg|favicon\.svg)/g;
 // Servers may vary the response by headers that do not matter here.
 const ANY = { ignoreVary: true };
 
-async function install() {
-  const page = await fetch("/offline/", { cache: "reload" });
-  if (!page.ok) throw new Error("The offline page is missing");
+async function save(cache, path) {
+  const page = await fetch(path, { cache: "reload" });
+  if (!page.ok) throw new Error(`${path} is missing`);
   const files = new Set((await page.clone().text()).match(FILES));
+  await Promise.all([cache.put(path, page), cache.addAll([...files])]);
+}
+
+async function install() {
   const cache = await caches.open(CACHE);
-  await Promise.all([cache.put("/offline/", page), cache.addAll([...files])]);
+  await Promise.all(["/offline/", "/dog/"].map((path) => save(cache, path)));
   await self.skipWaiting();
 }
 
@@ -27,7 +31,10 @@ async function openPage(event) {
   try {
     return (await event.preloadResponse) ?? (await fetch(event.request));
   } catch {
-    return (await caches.match("/offline/", ANY)) ?? Response.error();
+    const saved =
+      (await caches.match(event.request, ANY)) ??
+      (await caches.match("/offline/", ANY));
+    return saved ?? Response.error();
   }
 }
 

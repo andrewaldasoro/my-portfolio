@@ -30,8 +30,8 @@ if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
 
   document.addEventListener("pointermove", (event) => {
     const target = event.target as Element;
-    // The dialog is drawn above everything, so it keeps the native cursor.
-    if (event.pointerType !== "mouse" || target.closest?.("dialog"))
+    // The palette is drawn above everything, so it keeps the native cursor.
+    if (event.pointerType !== "mouse" || target.closest?.("[popover]"))
       return show(false);
 
     targetX = event.clientX;

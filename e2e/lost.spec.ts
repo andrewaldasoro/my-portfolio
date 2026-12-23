@@ -18,10 +18,41 @@ test.describe("404", () => {
     });
 
   test("is written with the letters of the address", async ({ page }) => {
+    await page.addInitScript(() => {
+      const { fillText } = CanvasRenderingContext2D.prototype;
+      const drawn: string[] = [];
+      Object.assign(window, { drawn });
+      CanvasRenderingContext2D.prototype.fillText = function (text, ...rest) {
+        drawn.push(text);
+        fillText.call(this, text, ...rest);
+      };
+    });
     await page.goto("/nope/");
-    const art = (await page.locator("#stage pre").textContent()) ?? "";
-    expect(art.replace(/\s/g, "")).toMatch(/^NOPENOPE[NOPE]+$/);
+    await expect(stage(page)).toHaveAttribute("data-ready");
+    const drawn = await page.evaluate(
+      () => (window as unknown as { drawn: string[] }).drawn,
+    );
+    expect(drawn.join("")).toMatch(/^NOPENOPE[NOPE]+$/);
   });
+
+  for (const [name, address] of [
+    ["one long word", `/${"supercalifragilistic".repeat(80)}/`],
+    ["many folders", `${"/folder".repeat(200)}/`],
+    ["emoji", `/${encodeURIComponent("🐶".repeat(100))}/`],
+  ] as const)
+    test(`stays tidy with a huge address: ${name}`, async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 800 });
+      await page.goto(address);
+      await expect(page.locator("#missing")).toContainText("…");
+      const { overflow, height, art } = await page.evaluate(() => ({
+        overflow: document.documentElement.scrollWidth - innerWidth,
+        height: document.querySelector("#missing")?.getClientRects().length,
+        art: document.querySelector("#stage")?.clientHeight,
+      }));
+      expect(overflow).toBeLessThanOrEqual(0);
+      expect(height).toBeLessThanOrEqual(4);
+      expect(art).toBeLessThan(150);
+    });
 
   test("shows the address as text, never as markup", async ({ page }) => {
     await page.goto("/%3Cimg%20src=x%20onerror=alert(1)%3E/");
@@ -104,6 +135,18 @@ test.describe("letters", () => {
 
 test.describe("offline", () => {
   test.use({ serviceWorkers: "allow" });
+
+  test("the dog is still there", async ({ page, context }) => {
+    await page.goto("/");
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    await context.setOffline(true);
+    await page.goto("/dog/");
+    await page.keyboard.press("Space");
+    await expect(page.locator("#runner")).toHaveAttribute(
+      "data-phase",
+      "running",
+    );
+  });
 
   test("a page drifts away and then recovers", async ({ page, context }) => {
     await page.goto("/");
