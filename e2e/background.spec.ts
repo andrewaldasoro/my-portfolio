@@ -1,4 +1,4 @@
-import { chromium, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 
 /** What the letter canvas shows right now, and whether it matches its size. */
@@ -96,20 +96,14 @@ test("letters come back after the GPU context is lost", async ({ page }) => {
   await expect.poll(async () => (await letters(page)).sum).not.toBe(sum);
 });
 
-test("the canvas is removed without WebGL2", async () => {
-  test.slow(); // Starts another browser.
-  const browser = await chromium.launch({
-    channel: "chrome",
-    headless: false,
-    args: ["--disable-gpu", "--disable-software-rasterizer"],
+test("the canvas is removed without WebGL2", async ({ page }) => {
+  await page.route(/background\.worker/, async (route) => {
+    const response = await route.fetch();
+    const hook = "OffscreenCanvas.prototype.getContext = () => null;";
+    await route.fulfill({ response, body: hook + (await response.text()) });
   });
-  const page = await browser.newPage();
-  const errors: string[] = [];
-  page.on("pageerror", (error) => errors.push(error.message));
   const created = page.waitForEvent("worker");
-  await page.goto("http://localhost:4322/");
+  await page.goto("/");
   await created;
   await expect(page.locator(".letters")).toHaveCount(0);
-  expect(errors).toEqual([]);
-  await browser.close();
 });
