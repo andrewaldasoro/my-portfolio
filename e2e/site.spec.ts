@@ -1,4 +1,6 @@
 import type { Page } from "@playwright/test";
+import { profile } from "../src/data/profile";
+import { projects } from "../src/data/projects";
 import { contrastRatio } from "../src/lib/color";
 import { expect, test } from "./fixtures";
 
@@ -17,78 +19,64 @@ const palette = (page: Page) => page.locator("#colors");
 const openPalette = (page: Page) =>
   page.getByRole("button", { name: "Colors", exact: true }).click();
 
-const prompt = (page: Page) => page.getByLabel(/Type a page/);
+const nav = (page: Page) => page.getByRole("navigation", { name: "Site" });
 
 test.describe("navbar", () => {
-  test("completes with Tab and opens with Enter", async ({ page }) => {
-    await page.goto("/");
-    await prompt(page).pressSequentially("pro");
-    await expect(page.locator("#prompt .hint")).toHaveText("projects");
-    await page.keyboard.press("Tab");
-    await expect(prompt(page)).toHaveValue("projects");
-    await page.keyboard.press("Enter");
-    await expect(page).toHaveURL("/projects/");
+  test("every page can be reached by clicking", async ({ page }) => {
+    const seen = new Set<string>();
+    const queue = ["/"];
+    for (let path = queue.pop(); path; path = queue.pop()) {
+      if (seen.has(path)) continue;
+      seen.add(path);
+      await page.goto(path);
+      const links = await page
+        .locator("a[href^='/']:visible")
+        .evaluateAll((all) => all.map((a) => a.getAttribute("href") ?? ""));
+      queue.push(...links);
+    }
+    expect([...seen].sort()).toEqual(
+      [
+        "/",
+        "/projects/",
+        "/format-text/",
+        ...projects.map((project) => `/projects/${project.slug}/`),
+      ].sort(),
+    );
   });
 
-  test("Tab leaves the field when there is nothing to complete", async ({
-    page,
-  }) => {
-    await page.goto("/");
-    await prompt(page).focus();
-    await page.keyboard.press("Tab");
-    await expect(prompt(page)).not.toBeFocused();
-  });
-
-  test("goes up with ..", async ({ page }) => {
+  test("shows where you are and leads back", async ({ page }) => {
     await page.goto("/projects/quick-snip/");
-    await prompt(page).fill("../..");
-    await page.keyboard.press("Enter");
+    const link = nav(page).getByRole("link", { name: "Projects" });
+    await expect(link).toHaveAttribute("aria-current", "true");
+    await link.click();
+    await expect(page).toHaveURL("/projects/");
+    await expect(link).toHaveAttribute("aria-current", "page");
+    await nav(page).getByRole("link", { name: profile.name }).click();
     await expect(page).toHaveURL("/");
+    await expect(link).not.toHaveAttribute("aria-current");
   });
 
-  test("an unknown page shows the 404", async ({ page }) => {
-    await page.goto("/projects/");
-    await prompt(page).fill("nope");
-    await page.keyboard.press("Enter");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-      "This page fell apart",
-    );
+  test("is easy to tap on the smallest phones", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto("/projects/finger-chooser/");
+    const targets = await page
+      .locator(".site-header :is(a, button):visible")
+      .evaluateAll((all) =>
+        all.map((el) => {
+          const { x, right, width, height } = el.getBoundingClientRect();
+          return { x, right, width, height };
+        }),
+      );
+    expect(targets).toHaveLength(3);
+    let end = 0;
+    for (const { x, right, width, height } of targets) {
+      expect(width).toBeGreaterThanOrEqual(44);
+      expect(height).toBeGreaterThanOrEqual(44);
+      expect(x).toBeGreaterThanOrEqual(end);
+      end = right;
+    }
+    expect(end).toBeLessThanOrEqual(320);
   });
-});
-
-test("suggestions on the 404 page start from the home page", async ({
-  page,
-}) => {
-  await page.goto("/projects/nope/");
-  await prompt(page).pressSequentially("pro");
-  await page.keyboard.press("Tab");
-  await page.keyboard.press("Enter");
-  await expect(page).toHaveURL("/projects/");
-});
-
-test("breadcrumbs fit on a phone", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 800 });
-  await page.goto("/projects/finger-chooser/");
-  for (const name of ["projects", "finger-chooser"]) {
-    const crumb = page.getByRole("navigation").getByRole("link", { name });
-    expect(await crumb.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(
-      0,
-    );
-  }
-});
-
-test("suggested text is as readable as the rest", async ({ page }) => {
-  await page.goto("/");
-  await prompt(page).pressSequentially("pro");
-  const opacity = await page.evaluate(() => [
-    getComputedStyle(document.querySelector("#prompt .hint") as Element)
-      .opacity,
-    getComputedStyle(
-      document.querySelector("#prompt input") as Element,
-      "::placeholder",
-    ).opacity,
-  ]);
-  expect(opacity).toEqual(["1", "1"]);
 });
 
 test.describe("colors", () => {

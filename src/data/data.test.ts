@@ -1,6 +1,5 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { paths } from "./paths";
 import { profile } from "./profile";
 import { projects } from "./projects";
 
@@ -80,13 +79,5 @@ describe("links", () => {
 describe("profile", () => {
   it("uses the name on the resume", () => {
     expect(profile.name).toBe("Andrew Aldasoro");
-  });
-});
-
-describe("paths", () => {
-  it("list every page the navbar can complete", () => {
-    expect(paths).toContain("/projects/");
-    expect(paths).toContain("/format-text/");
-    for (const p of projects) expect(paths).toContain(`/projects/${p.slug}/`);
   });
 });

@@ -6,19 +6,21 @@ test.use({ allowErrors: /status of 404/ });
 const game = (page: Page) => page.getByRole("button", { name: /Play/ });
 
 test.describe("finding the dog", () => {
-  test("typing its name in the navbar, which gives no hint", async ({
-    page,
-  }) => {
-    await page.goto("/");
-    const prompt = page.getByLabel(/Type a page/);
-    await prompt.pressSequentially("do");
-    await expect(page.locator("#prompt .hint")).toHaveText("");
-    await prompt.pressSequentially("g");
-    await page.keyboard.press("Enter");
+  test("typing its name anywhere", async ({ page }) => {
+    await page.goto("/projects/");
+    await page.keyboard.type("hot dog");
     await expect(page).toHaveURL("/dog/");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
       "You found the dog",
     );
+  });
+
+  test("but not while writing something", async ({ page }) => {
+    await page.goto("/format-text/");
+    await page.getByLabel("Text", { exact: true }).pressSequentially("my dog");
+    await page.waitForTimeout(300);
+    await expect(page).toHaveURL("/format-text/");
+    await expect(page.locator("output")).toHaveText("myDog");
   });
 
   test("knocking down the whole 404", async ({ page }) => {
@@ -53,10 +55,13 @@ test.describe("playing", () => {
     await expect(game(page)).toHaveAttribute("data-phase", "running");
   });
 
-  test("Space still types in the navbar", async ({ page }) => {
+  test("Space still opens the colors when they have the focus", async ({
+    page,
+  }) => {
     await page.goto("/dog/");
-    await page.getByLabel(/Type a page/).pressSequentially("a b");
-    await expect(page.getByLabel(/Type a page/)).toHaveValue("a b");
+    await page.getByRole("button", { name: "Colors", exact: true }).focus();
+    await page.keyboard.press("Space");
+    await expect(page.locator("#colors")).toBeVisible();
     await expect(game(page)).toHaveAttribute("data-phase", "ready");
   });
 

@@ -3,7 +3,8 @@ import { palette } from "../data/palette";
 ---
 
 <button type="button" id="colors-button" popovertarget="colors" aria-label="Colors">
-  🎨
+  <span class="icon" aria-hidden="true">🎨</span>
+  <span class="name">Colors</span>
 </button>
 <div id="colors" popover role="dialog" aria-label="Colors">
   <div class="swatches">
@@ -30,15 +31,34 @@ import { palette } from "../data/palette";
 
 <style>
   #colors-button {
-    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
     border: 0;
     background: none;
-    padding: 0.25rem;
+    padding: 0;
+  }
+
+  #colors-button:hover .name {
+    text-decoration: underline 2px;
+    text-underline-offset: 0.2em;
+  }
+
+  .icon {
     transition: rotate 0.25s;
   }
 
-  #colors-button:hover {
+  #colors-button:hover .icon {
     rotate: -20deg;
+  }
+
+  @media (max-width: 480px) {
+    .name {
+      display: none;
+    }
   }
 
   #colors {

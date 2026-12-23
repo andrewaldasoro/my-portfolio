@@ -1,138 +1,60 @@
 ---
-import { paths } from "../data/paths";
+import { profile } from "../data/profile";
 import ColorPalette from "./ColorPalette.astro";
 
-const segments = Astro.url.pathname
-  .split("/")
-  .filter((part) => !["", "404", "offline"].includes(part));
-const crumbs = segments.map((name, i) => ({
-  name,
-  href: `/${segments.slice(0, i + 1).join("/")}/`,
-}));
+const { pathname } = Astro.url;
+const current = (href: string) => {
+  if (pathname.replace(/\/?$/, "/") === href) return "page";
+  return pathname.startsWith(href) ? "true" : undefined;
+};
 ---
 
 <header class="site-header">
   <nav aria-label="Site">
-    <a href="/" class="home" aria-label="Home">🏡</a>
-    {
-      crumbs.map(({ name, href }) => (
-        <>
-          <span aria-hidden="true">/</span>
-          <a href={href}>{name}</a>
-        </>
-      ))
-    }
-    <span class="end" aria-hidden="true">/</span>
-    <form
-      id="prompt"
-      data-base={crumbs.at(-1)?.href ?? "/"}
-      data-paths={JSON.stringify(paths)}
-    >
-      <span class="hint" aria-hidden="true"></span>
-      <input
-        type="text"
-        aria-label="Type a page to open, such as projects"
-        placeholder={segments.length === 0 ? "projects" : ".."}
-        autocomplete="off"
-        autocapitalize="none"
-        spellcheck="false"
-        enterkeyhint="go"
-        maxlength="50"
-        data-cursor="text"
-      />
-    </form>
+    <a href="/" class="home">{profile.name}</a>
+    <a href="/projects/" aria-current={current("/projects/")}>Projects</a>
   </nav>
   <ColorPalette />
 </header>
 
 <style>
-  header {
+  header,
+  nav {
     display: flex;
     align-items: center;
-    gap: 1rem;
-    padding: 1rem 0;
-    font-size: 1.35rem;
-    font-weight: 500;
+  }
+
+  header {
+    justify-content: space-between;
+    padding: 0.75rem 0;
+    font-size: 1.125rem;
+    font-weight: 600;
   }
 
   nav {
-    display: flex;
-    flex: 1;
-    align-items: center;
-    gap: 0.6rem;
-    min-width: 0;
+    gap: clamp(0.75rem, 4vw, 2rem);
     white-space: nowrap;
   }
 
-  nav > a {
-    flex: none;
-    text-decoration: none;
+  a {
+    padding: 0.6rem 0;
+    text-decoration-color: transparent;
   }
 
-  /* Long names give way to the rest. */
-  nav > a:last-of-type:not(.home) {
-    flex: 0 1 auto;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  .home {
+    font-weight: 800;
+    letter-spacing: -0.02em;
   }
 
-  nav > a:hover {
-    text-decoration: underline;
-  }
-
-  #prompt {
-    position: relative;
-    flex: 1 1 6rem;
-    min-width: 6rem;
-    max-width: 16rem;
-  }
-
-  /* On phones the path needs the space more than the prompt does. */
-  @media (max-width: 480px) {
-    a:not(.home) ~ .end,
-    a:not(.home) ~ #prompt {
-      display: none;
-    }
-  }
-
-  input,
-  .hint {
-    width: 100%;
-    border: 0;
-    border-bottom: 2px solid transparent;
-    background: none;
-    padding: 0 0.3rem;
-  }
-
-  .hint {
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
-    pointer-events: none;
-    white-space: pre;
-  }
-
-  .hint :global(span) {
-    visibility: hidden;
-  }
-
-  input::placeholder {
-    color: inherit;
-    font-style: italic;
-    opacity: 1;
-  }
-
-  input:hover,
-  input:focus {
-    border-color: currentColor;
-    outline: none;
+  a:is(:hover, [aria-current]) {
+    text-decoration-color: currentColor;
   }
 </style>
 
 <script>
-  import "../scripts/navbar";
   import "../scripts/colors";
   import "../scripts/cursor";
   import "../scripts/background";
   import "../scripts/offline";
+  import "../scripts/secret";
 </script>
