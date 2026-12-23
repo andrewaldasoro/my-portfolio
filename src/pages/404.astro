@@ -28,17 +28,6 @@ import Base from "../layouts/Base.astro";
 <style>
   #missing {
     overflow-wrap: anywhere;
+    unicode-bidi: isolate;
   }
 </style>
-
-<script>
-  const missing = document.querySelector("#missing");
-  if (missing) {
-    missing.textContent = location.pathname;
-    try {
-      missing.textContent = decodeURI(location.pathname);
-    } catch {
-      // Not valid text once decoded: keep it as it was typed.
-    }
-  }
-</script>

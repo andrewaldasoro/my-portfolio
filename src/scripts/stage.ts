@@ -1,3 +1,4 @@
+import { readAddress, rewrite, shorten } from "../lib/letter-art";
 import {
   createWorld,
   knock,
@@ -7,17 +8,24 @@ import {
   type World,
 } from "../lib/loose-letters";
 
+const address = readAddress(location.pathname);
+const missing = document.querySelector("#missing");
+if (missing) missing.textContent = shorten(address, 40);
+
 const stage = document.querySelector<HTMLElement>("#stage");
 const picture = stage?.querySelector("pre");
 const canvas = stage?.querySelector("canvas");
+const dog = document.querySelector<HTMLElement>("#stage-dog");
 const toggle = document.querySelector<HTMLButtonElement>("#stage-toggle");
 const ctx = canvas?.getContext("2d");
 
 if (stage && picture && canvas && toggle && ctx) {
   const gravity = Number(stage.dataset.gravity);
-  if (stage.dataset.ink === "address") writeWithAddress(picture);
-  const art = picture.textContent;
-  const columns = art.indexOf("\n");
+  const text = picture.textContent;
+  const columns = text.indexOf("\n");
+  // Only the canvas gets the address: odd characters would change the size of
+  // the text, which the picture is measured by.
+  const art = stage.dataset.ink === "address" ? rewrite(text, address) : text;
 
   let world: World;
   let cell = 0;
@@ -49,12 +57,27 @@ if (stage && picture && canvas && toggle && ctx) {
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(angle);
-      ctx.fillText(char, 0, 0);
+      ctx.fillText(char, 0, 0, cell * 1.15);
       ctx.restore();
     }
   };
 
+  // The reward for knocking everything down.
+  let dogTimer = 0;
+  const callDog = () => {
+    const allDown = world.letters.every((letter) => letter.loose);
+    if (!allDown || world.returning) {
+      clearTimeout(dogTimer);
+      dogTimer = 0;
+      if (dog) dog.hidden = true;
+    } else if (!dogTimer)
+      dogTimer = window.setTimeout(() => {
+        if (dog) dog.hidden = false;
+      }, 1200);
+  };
+
   const describe = () => {
+    callDog();
     const loose = world.letters.some((letter) => letter.loose);
     const state = loose ? "loose" : "whole";
     if (stage.dataset.state === state) return;
@@ -138,21 +161,4 @@ if (stage && picture && canvas && toggle && ctx) {
       if (letter) knock(world, letter.x, letter.y, 1, 90, -120);
       wake();
     }, 1500);
-}
-
-/** Replaces the letters of the picture with those of the missing address. */
-function writeWithAddress(picture: HTMLElement) {
-  let address = location.pathname;
-  try {
-    address = decodeURI(address);
-  } catch {
-    // Not valid text once decoded: use it as it was typed.
-  }
-  const ink = [...address.toUpperCase().replace(/[\s/]/g, "")];
-  if (ink.length === 0) return;
-  let used = 0;
-  picture.textContent = picture.textContent.replace(
-    /\S/g,
-    () => ink[used++ % ink.length] ?? "",
-  );
 }

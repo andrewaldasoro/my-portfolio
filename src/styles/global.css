@@ -158,12 +158,34 @@ p {
 }
 
 .custom-cursor,
-.custom-cursor :not(dialog, dialog *) {
+.custom-cursor :not([popover], [popover] *) {
   cursor: none;
 }
 
-dialog {
+[popover] {
   cursor: default;
+}
+
+/* A new color spreads behind the page from the button that chose it. */
+.spread {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+}
+
+.spreading {
+  transition: color 0.4s;
+}
+
+.spreading .clear {
+  background: none;
+  box-shadow: none;
+}
+
+/* Their own fades would trail behind the color they inherit. */
+.spreading * {
+  /* biome-ignore lint/complexity/noImportantStyles: overrides every rule on purpose. */
+  transition: none !important;
 }
 
 @view-transition {
