@@ -25,7 +25,16 @@ export const projects: readonly Project[] = [
       },
       { name: "GitHub", url: "https://github.com/andrewaldasoro/quick-snip" },
     ],
-    images: [],
+    images: [
+      {
+        file: "annotate.webp",
+        alt: "Illustration of QuickSnip: a selected area with an arrow, a pixelated email and the toolbar below",
+      },
+      {
+        file: "website.webp",
+        alt: "The QuickSnip website, with the headline Show exactly what you mean",
+      },
+    ],
   },
   {
     slug: "wedding",
@@ -54,7 +63,16 @@ export const projects: readonly Project[] = [
       "Playwright",
     ],
     links: [],
-    images: [],
+    images: [
+      {
+        file: "check-in.webp",
+        alt: "The door check-in screen, with a sample guest found by name and their table number",
+      },
+      {
+        file: "program.webp",
+        alt: "The invitation on a phone, showing the schedule of the day",
+      },
+    ],
   },
   {
     slug: "cron-toolkit",
@@ -104,13 +122,21 @@ export const projects: readonly Project[] = [
     ],
     stack: ["Astro", "JavaScript", "Canvas", "GSAP"],
     links: [
-      { name: "Demo", url: "https://finger-chooser.vercel.app" },
       {
         name: "GitHub",
         url: "https://github.com/andrewaldasoro/finger-chooser",
       },
     ],
-    images: [],
+    images: [
+      {
+        file: "winners.webp",
+        alt: "Five fingers on the screen after choosing: two large circles are the winners",
+      },
+      {
+        file: "fingers.webp",
+        alt: "Five colored circles, one under each finger, while the countdown runs",
+      },
+    ],
   },
   {
     slug: "blinq",

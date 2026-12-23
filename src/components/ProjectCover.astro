@@ -20,7 +20,8 @@ const [image] = projectImages(project);
       <Picture
         src={image.src}
         alt={image.alt}
-        formats={["avif", "webp"]}
+        formats={["avif"]}
+        fallbackFormat="webp"
         widths={[400, 800, 1200, 1600].filter((w) => w <= image.src.width)}
         sizes={sizes}
         loading={priority ? "eager" : "lazy"}
