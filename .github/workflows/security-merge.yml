@@ -1,0 +1,23 @@
+name: merge security fixes
+
+on: pull_request
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  merge:
+    # Dependabot names the branch after the group in dependabot.yml.
+    if: >-
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      startsWith(github.head_ref, 'dependabot/') &&
+      contains(github.head_ref, '/security-')
+    runs-on: ubuntu-latest
+    steps:
+      # Waits for the checks that main requires, so "test" must be one of them.
+      - run: gh pr merge --auto --squash "$PR_URL"
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ github.token }}
