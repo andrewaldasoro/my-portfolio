@@ -106,3 +106,21 @@ describe("running", () => {
     }
   });
 });
+
+describe("letters", () => {
+  it("spell the message again and again, one word at a time", () => {
+    const game = createGame(800);
+    const seen: Game["obstacles"] = [];
+    const random = seeded(7);
+    jump(game);
+    while (seen.map((o) => o.text).join("").length < 24) {
+      game.height = 200; // Floats over everything.
+      game.velocity = 0;
+      step(game, FRAME, random);
+      for (const o of game.obstacles) if (!seen.includes(o)) seen.push(o);
+    }
+    const texts = seen.map((o) => o.text);
+    expect(texts.join("")).toMatch(/^GOODBOYLUCASGOODBOYLUCAS/);
+    for (const text of texts) expect("GOOD BOY LUCAS").toContain(text);
+  });
+});

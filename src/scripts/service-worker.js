@@ -1,4 +1,4 @@
-// Shows /offline/ when a page cannot load, and keeps the dog available. Everything else uses the network.
+// Shows /offline/ when a page cannot load, and keeps the hidden game available. Everything else uses the network.
 // `VERSION` is added by src/pages/sw.js.ts.
 const CACHE = `offline-${VERSION}`;
 const FILES = /\/(?:_astro\/[\w.-]+\.js|icons\.svg|favicon\.svg)/g;
@@ -14,7 +14,7 @@ async function save(cache, path) {
 
 async function install() {
   const cache = await caches.open(CACHE);
-  await Promise.all(["/offline/", "/dog/"].map((path) => save(cache, path)));
+  await Promise.all(["/offline/", "/lucas/"].map((path) => save(cache, path)));
   await self.skipWaiting();
 }
 

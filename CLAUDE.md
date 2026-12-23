@@ -9,18 +9,19 @@ Portfolio at https://andrewaldasoro.com, an add-on to Andrew Aldasoro's resume f
 pnpm only; the version is pinned by `packageManager`. Node version is in `.nvmrc`.
 
 ```bash
-pnpm verify         # every check below, prints only failures; run it before each commit
+pnpm verify             # lint, types, unit tests, build, site tests: 3 seconds, no windows
+pnpm verify --browser   # the same plus the browser tests: before a push
 pnpm dev
-pnpm build          # astro build, then scripts/check-dist.mjs (metadata and JavaScript budget)
-pnpm check          # types, including .astro files
-pnpm lint           # Biome; add --write to fix
-pnpm test           # unit tests in src/
+pnpm build              # astro build, then scripts/check-dist.mjs
+pnpm lint               # Biome; add --write to fix
+pnpm test               # unit tests in src/
 pnpm vitest run src/lib/color.test.ts        # one unit test file
-pnpm test:e2e       # builds, then Playwright in a visible window of the installed Chrome
-pnpm test:e2e e2e/background.spec.ts -g still   # one browser test
+pnpm build && pnpm vitest run --dir tests    # tests of the built site
+pnpm test:e2e lucas     # one browser test file, in a visible window of the installed Chrome
+pnpm test:e2e --last-failed
 ```
 
-CI runs lint, check, test and build. It does not run the browser tests, so run them locally after changing `src/scripts/`, components or styles.
+CI runs everything but the browser tests.
 
 Astro's `dev` and `preview` detach into the background when an agent starts them; stop them with `pnpm astro dev stop`, or pass `--ignore-lock` to stay attached.
 
@@ -28,7 +29,7 @@ TypeScript stays on 6 until `@astrojs/check` accepts 7.
 
 ## Architecture
 
-- `src/data/`: all content, typed. Pages and cards derive from `projects.ts`; `data.test.ts` enforces the content rules. The first image of a project is its cover; without images the cover shows a drawing from `ProjectArt.astro`, `code` or the stack.
+- `src/data/`: all content, typed. Pages and cards derive from `projects.ts`; `data.test.ts` enforces the content rules. Every project needs a drawing in `ProjectArt.astro`, which is its cover everywhere; screenshots and code samples only show inside the project.
 - `src/lib/`: pure logic, unit-tested, no DOM.
 - `src/scripts/`: browser behavior, covered by `e2e/`. Small enough that Astro inlines it, and the CSS, into each page.
 
@@ -36,9 +37,9 @@ TypeScript stays on 6 until `@astrojs/check` accepts 7.
 
 **Background.** `background.ts` hands a canvas to `background.worker.ts`, which draws all letters in one instanced WebGL2 call. The shader derives position, letter and fade from `gl_InstanceID`, so no per-letter data is uploaded, and the clock and hash are absolute so the pattern matches from page to page. Without WebGL2 in workers the canvas is removed.
 
-**404 and offline.** Both use `Lost.astro`: a word made of letters that fall (`gravity`) or drift (0) when touched. The physics are in `src/lib/loose-letters.ts`, the drawing and input in `src/scripts/stage.ts`. `service-worker.js` only serves `/offline/` (or `/dog/`) when a page cannot load, and is not registered in development. `trailingSlash` stays `"ignore"`: with `"always"`, Astro answers `/nope` with its own 404 page.
+**404 and offline.** Both use `Lost.astro`: a word made of letters that fall (`gravity`) or drift (0) when touched. The physics are in `src/lib/loose-letters.ts`, the drawing and input in `src/scripts/stage.ts`. `service-worker.js` only serves `/offline/` (or `/lucas/`) when a page cannot load, and is not registered in development. `trailingSlash` stays `"ignore"`: with `"always"`, Astro answers `/nope` with its own 404 page.
 
-**Easter egg.** `/dog/` is a hidden game (rules in `src/lib/runner.ts`). It opens by typing `dog` anywhere (`src/scripts/secret.ts`), or from the dog that walks in once every letter of the 404 is down. Do not link to it from visible pages.
+**Easter egg.** `/lucas/` is a hidden game in memory of Andrew's boxer, Lucas. Keep its tone warm: he never gets hurt, and losing still says he is a good boy. It opens by typing `lucas` or `dog` anywhere (`src/scripts/secret.ts`), or from the dog that walks in once every letter of the 404 is down. Rules are in `src/lib/runner.ts`, his drawing in `src/lib/lucas.ts`. The letters spell a message to him. Do not link to it from visible pages.
 
 **Inline scripts.** Pages must not load script files, or the saved offline copy breaks; `check-dist.mjs` enforces it. Code imported by two scripts of one page becomes a file: import it from one of them.
 
@@ -56,7 +57,13 @@ Everything visible is custom, with no framework or browser default pages. Andrew
 
 ## Tests
 
-Browser tests import `test` from `e2e/fixtures.ts`, which fails any test whose page logs an error. `quality.spec.ts` checks accessibility and dead links on every page. Playwright blocks the service worker except in the offline test.
+Work with `pnpm verify`. Open the browser only for what changed (`pnpm test:e2e <file>`) or failed (`--last-failed`), and for everything once before a push.
+
+- `src/**/*.test.ts`: pure logic and content rules.
+- `tests/`: the built pages and their scripts in happy-dom. New behavior is tested here by default.
+- `e2e/`: only what needs a real browser: canvas, layout, hover, cursor, animation, offline, accessibility. Check several pages in one test instead of adding a test per page.
+
+Playwright uses one worker on purpose. Starting many copies of Chrome made it crash and macOS report it. `e2e/fixtures.ts` fails any test whose page logs an error, and the service worker is blocked except in the offline test.
 
 ## Content rules
 

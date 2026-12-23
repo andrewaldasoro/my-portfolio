@@ -1,0 +1,64 @@
+---
+import LucasGame from "../components/LucasGame.astro";
+import { profile } from "../data/profile";
+import Base from "../layouts/Base.astro";
+---
+
+<Base
+  title={`Run, Lucas, run | ${profile.name}`}
+  description="A small hidden game in memory of Lucas, a boxer."
+  noindex
+>
+  <div class="page">
+    <div class="clear intro">
+      <h1>Run, Lucas, run</h1>
+      <p>
+        In loving memory of Lucas, my boxer. Here he can run for as long as he
+        likes.
+      </p>
+    </div>
+    <LucasGame />
+    <div class="clear how">
+      <h2>How to play</h2>
+      <ul>
+        <li>Press Space or tap to jump over the letters.</li>
+        <li>
+          They fell off the pages of this site. Read them in order: they are a
+          message for Lucas.
+        </li>
+        <li>He runs faster and faster. Your best score is saved on this device.</li>
+      </ul>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .page {
+    display: grid;
+    gap: 1.5rem;
+    padding: 2rem 0;
+  }
+
+  .intro,
+  .how {
+    display: grid;
+    gap: 0.75rem;
+    width: fit-content;
+    font-size: 1.25rem;
+  }
+
+  h2 {
+    font-size: 1.5rem;
+  }
+
+  .how {
+    font-size: 1.125rem;
+  }
+
+  ul {
+    display: grid;
+    gap: 0.4rem;
+    padding-left: 1.2rem;
+    list-style: disc;
+  }
+</style>

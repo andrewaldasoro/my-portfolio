@@ -1,4 +1,5 @@
-// Runs every check and prints only what failed. Use before every commit.
+// Runs the checks that open no windows and prints only what failed.
+// With --browser, also runs the ones that need a real browser.
 import { spawn } from "node:child_process";
 
 function run(name, command) {
@@ -24,8 +25,11 @@ const quick = await Promise.all([
   run("types", "astro check"),
   run("unit tests", "vitest run --dir src"),
 ]);
-// The browser tests build the site first. Skipped when something simpler broke.
+// Each step needs the one before it.
 const passed =
   quick.every(Boolean) &&
-  (await run("build and browser tests", "playwright test --reporter=line"));
+  (await run("build", "astro build && node scripts/check-dist.mjs")) &&
+  (await run("site tests", "vitest run --dir tests")) &&
+  (!process.argv.includes("--browser") ||
+    (await run("browser tests", "playwright test --reporter=line")));
 process.exit(passed ? 0 : 1);

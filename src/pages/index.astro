@@ -21,7 +21,7 @@ const featured = projects.filter((project) => project.featured);
   <section>
     <h2>Projects</h2>
     <div class="grid">
-      {featured.map((project, i) => <ProjectCard project={project} priority={i === 0} />)}
+      {featured.map((project) => <ProjectCard project={project} />)}
     </div>
     <p class="more"><a href="/projects/">All projects</a></p>
   </section>
@@ -54,7 +54,10 @@ const featured = projects.filter((project) => project.featured);
   .hero .hello {
     width: fit-content;
     margin-bottom: 1rem;
-    font-weight: 600;
+    font-size: clamp(1.9rem, 5.5vw, 3.25rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
   }
 
   .hello span {

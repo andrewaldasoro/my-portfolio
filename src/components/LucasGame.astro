@@ -1,0 +1,79 @@
+<div class="game">
+  <dl>
+    <div><dt>Score</dt><dd id="points">0</dd></div>
+    <div><dt>Best</dt><dd id="best">0</dd></div>
+  </dl>
+  <button type="button" id="runner" data-phase="ready">
+    <canvas aria-hidden="true"></canvas>
+    <span class="label">Play with Lucas: press Space or tap</span>
+  </button>
+</div>
+<p id="result" role="status"></p>
+
+<style>
+  .game {
+    border: 2px solid var(--color);
+    border-radius: 1rem;
+    background: var(--background-color);
+    overflow: hidden;
+  }
+
+  dl {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1.5rem;
+    padding: 0.75rem 1.25rem 0;
+  }
+
+  dl div {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+
+  dd {
+    min-width: 2ch;
+    font-size: 1.75rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+  }
+
+  #runner {
+    display: grid;
+    width: 100%;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    padding: 0;
+    font-weight: 600;
+    touch-action: manipulation;
+    user-select: none;
+  }
+
+  #runner:focus-visible {
+    outline-offset: -6px;
+  }
+
+  canvas {
+    width: 100%;
+    height: 200px;
+  }
+
+  .label {
+    border-top: 2px solid var(--color);
+    background: var(--color);
+    color: var(--background-color);
+    padding: 0.6rem 1rem;
+  }
+
+  #result {
+    min-height: 1.5em;
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+</style>
+
+<script>
+  import "../scripts/runner";
+</script>

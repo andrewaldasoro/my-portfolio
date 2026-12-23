@@ -5,18 +5,13 @@ import ProjectCover from "./ProjectCover.astro";
 interface Props {
   project: Project;
   heading?: "h2" | "h3";
-  priority?: boolean;
 }
 
-const { project, heading: Heading = "h3", priority = false } = Astro.props;
+const { project, heading: Heading = "h3" } = Astro.props;
 ---
 
 <article>
-  <ProjectCover
-    project={project}
-    priority={priority}
-    sizes="(min-width: 1200px) 580px, (min-width: 720px) 50vw, 100vw"
-  />
+  <ProjectCover project={project} />
   <div class="clear">
     <Heading>
       <a href={`/projects/${project.slug}/`}>{project.title}</a>
