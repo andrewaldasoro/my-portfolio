@@ -1,0 +1,148 @@
+---
+import { paths } from "../data/paths";
+
+const segments = Astro.url.pathname
+  .split("/")
+  .filter((part) => part !== "" && part !== "404");
+const crumbs = segments.map((name, i) => ({
+  name,
+  href: `/${segments.slice(0, i + 1).join("/")}/`,
+}));
+---
+
+<header class="site-header">
+  <nav aria-label="Site">
+    <a href="/" class="home" aria-label="Home">🏡</a>
+    {
+      crumbs.map(({ name, href }) => (
+        <>
+          <span aria-hidden="true">/</span>
+          <a href={href}>{name}</a>
+        </>
+      ))
+    }
+    <span aria-hidden="true">/</span>
+    <form id="prompt" data-paths={JSON.stringify(paths)}>
+      <span class="hint" aria-hidden="true"></span>
+      <input
+        type="text"
+        aria-label="Type a page to open, such as projects"
+        placeholder="projects"
+        autocomplete="off"
+        autocapitalize="none"
+        spellcheck="false"
+        enterkeyhint="go"
+        maxlength="50"
+        data-cursor="text"
+      />
+    </form>
+  </nav>
+  <button type="button" id="settings-button" aria-label="Settings">⚙️</button>
+  <dialog id="settings" aria-label="Settings">
+    <button type="button" id="change-color">Change color</button>
+    <form method="dialog"><button>Close</button></form>
+  </dialog>
+</header>
+
+<style>
+  header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 0;
+    font-size: 1.35rem;
+    font-weight: 500;
+  }
+
+  nav {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 0.6rem;
+    min-width: 0;
+    white-space: nowrap;
+  }
+
+  nav > a {
+    overflow: hidden;
+    text-decoration: none;
+    text-overflow: ellipsis;
+  }
+
+  nav > a:hover {
+    text-decoration: underline;
+  }
+
+  .home,
+  #settings-button {
+    flex: none;
+  }
+
+  #prompt {
+    position: relative;
+    flex: 1 1 6rem;
+    min-width: 6rem;
+    max-width: 16rem;
+  }
+
+  input,
+  .hint {
+    width: 100%;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: none;
+    padding: 0 0.3rem;
+  }
+
+  .hint {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    opacity: 0.6;
+    pointer-events: none;
+    white-space: pre;
+  }
+
+  input::placeholder {
+    color: inherit;
+    opacity: 0.6;
+  }
+
+  input:hover,
+  input:focus {
+    border-color: currentColor;
+    outline: none;
+  }
+
+  #settings-button {
+    border: 0;
+    background: none;
+    padding: 0.25rem;
+  }
+
+  dialog {
+    margin: auto;
+    border: 2px solid var(--color);
+    border-radius: 0.75rem;
+    background: var(--background-color);
+    color: var(--color);
+    padding: 2rem;
+  }
+
+  dialog[open] {
+    display: grid;
+    gap: 1rem;
+    justify-items: center;
+  }
+
+  dialog::backdrop {
+    background: rgb(0 0 0 / 0.4);
+  }
+</style>
+
+<script>
+  import "../scripts/navbar";
+  import "../scripts/settings";
+  import "../scripts/cursor";
+  import "../scripts/background";
+</script>

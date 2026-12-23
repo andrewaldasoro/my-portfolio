@@ -1,0 +1,72 @@
+---
+import { profile } from "../data/profile";
+import Base from "../layouts/Base.astro";
+import { SentenceCase } from "../lib/sentence-case";
+---
+
+<Base
+  title={`Format text | ${profile.name}`}
+  description="Convert text to camelCase, kebab-case, snake_case and other naming styles."
+>
+  <h1>Format text</h1>
+  <form id="format-text">
+    <label>
+      Style
+      <select>
+        {Object.values(SentenceCase).map((name) => <option>{name}</option>)}
+      </select>
+    </label>
+    <label>
+      Text
+      <textarea rows="4" data-cursor="text" placeholder="my variable name"
+      ></textarea>
+    </label>
+    <label>
+      Result
+      <output data-cursor="text"></output>
+    </label>
+  </form>
+</Base>
+
+<style>
+  h1 {
+    margin: 2rem 0;
+  }
+
+  form,
+  label {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  form {
+    gap: 1.5rem;
+    max-width: 40rem;
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+
+  select,
+  textarea,
+  output {
+    width: 100%;
+    border: 2px solid var(--color);
+    border-radius: 0.5rem;
+    background: var(--background-color);
+    padding: 0.6rem 0.8rem;
+    font-weight: 400;
+  }
+
+  textarea {
+    resize: vertical;
+  }
+
+  output {
+    min-height: 3.2rem;
+    overflow-wrap: anywhere;
+  }
+</style>
+
+<script>
+  import "../scripts/format-text";
+</script>

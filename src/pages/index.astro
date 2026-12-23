@@ -1,0 +1,77 @@
+---
+import ProjectCard from "../components/ProjectCard.astro";
+import SocialLinks from "../components/SocialLinks.astro";
+import { profile } from "../data/profile";
+import { projects } from "../data/projects";
+import Base from "../layouts/Base.astro";
+
+const featured = projects.filter((project) => project.featured);
+---
+
+<Base title={`${profile.name}, full-stack developer`} description={profile.intro}>
+  <section class="hero">
+    <h1 data-cursor="text">{profile.name}</h1>
+    <p class="clear">{profile.intro}</p>
+    <SocialLinks />
+  </section>
+
+  <section>
+    <h2>Projects</h2>
+    <div class="grid">
+      {featured.map((project, i) => <ProjectCard project={project} priority={i === 0} />)}
+    </div>
+    <p class="more"><a href="/projects/">All projects</a></p>
+  </section>
+
+  <section>
+    <h2>Now</h2>
+    <ul class="clear now">
+      {profile.now.map((item) => <li>{item}</li>)}
+    </ul>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    gap: 1.5rem;
+    min-height: min(65dvh, 40rem);
+    padding: 3rem 0;
+  }
+
+  h1 {
+    font-size: clamp(3.5rem, 14vw, 10rem);
+    font-weight: 800;
+    letter-spacing: -0.05em;
+    line-height: 0.9;
+  }
+
+  .hero p {
+    max-width: 38ch;
+    font-size: clamp(1.25rem, 2.5vw, 1.6rem);
+    line-height: 1.35;
+  }
+
+  section + section {
+    margin-top: 4rem;
+  }
+
+  h2 {
+    margin-bottom: 1.5rem;
+  }
+
+  .more {
+    margin-top: 2rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+
+  .now {
+    display: grid;
+    gap: 0.5rem;
+    width: fit-content;
+    font-size: 1.125rem;
+  }
+</style>

@@ -1,0 +1,54 @@
+---
+import ProjectCard from "../../components/ProjectCard.astro";
+import { profile } from "../../data/profile";
+import { projects } from "../../data/projects";
+import Base from "../../layouts/Base.astro";
+
+const groups = [
+  { title: "Personal", group: "personal" },
+  { title: "Professional", group: "professional" },
+]
+  .map(({ title, group }) => ({
+    title,
+    items: projects.filter((project) => project.group === group),
+  }))
+  .filter(({ items }) => items.length > 0);
+---
+
+<Base
+  title={`Projects | ${profile.name}`}
+  description={`Personal and professional projects by ${profile.name}, with screenshots, demos and code.`}
+>
+  <h1>Projects</h1>
+  {
+    groups.map(({ title, items }, g) => (
+      <section>
+        <h2>{title}</h2>
+        <div class="grid">
+          {items.map((project, i) => (
+            <ProjectCard project={project} priority={g === 0 && i === 0} />
+          ))}
+        </div>
+      </section>
+    ))
+  }
+</Base>
+
+<style>
+  h1 {
+    margin: 2rem 0;
+  }
+
+  section + section {
+    margin-top: 4rem;
+  }
+
+  h2 {
+    margin-bottom: 1.5rem;
+  }
+
+  /* A lone card keeps a card's width. */
+  .grid > :global(:only-child) {
+    max-width: 36rem;
+  }
+</style>

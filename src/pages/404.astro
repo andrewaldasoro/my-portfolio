@@ -1,0 +1,28 @@
+---
+import { profile } from "../data/profile";
+import Base from "../layouts/Base.astro";
+---
+
+<Base
+  title={`Page not found | ${profile.name}`}
+  description="This page does not exist."
+  background="#ff6347"
+>
+  <h1>Error404</h1>
+  <p class="clear">
+    There is nothing at this address. Try the <a href="/">home page</a> or
+    <a href="/projects/">my projects</a>.
+  </p>
+</Base>
+
+<style>
+  h1 {
+    margin: 3rem 0 1.5rem;
+    font-size: clamp(3.5rem, 15vw, 10rem);
+  }
+
+  p {
+    width: fit-content;
+    font-size: 1.35rem;
+  }
+</style>

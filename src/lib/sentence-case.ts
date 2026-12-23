@@ -52,7 +52,7 @@ export function toCamelCase(s: string): string {
   return splitWords(s)
     .map(
       (w, i) =>
-        (i !== 0 ? w[0].toUpperCase() : w[0].toLowerCase()) +
+        (i !== 0 ? w.charAt(0).toUpperCase() : w.charAt(0).toLowerCase()) +
         w.substring(1).toLowerCase(),
     )
     .join("");
@@ -66,7 +66,7 @@ export function toKebabCase(s: string): string {
 
 export function toPascalCase(s: string): string {
   return splitWords(s)
-    .map((w) => w[0].toUpperCase() + w.substring(1).toLowerCase())
+    .map((w) => w.charAt(0).toUpperCase() + w.substring(1).toLowerCase())
     .join("");
 }
 
@@ -90,7 +90,10 @@ export function toCobolCase(s: string): string {
 
 export function toGoCase(s: string): string {
   return splitWords(s)
-    .map((w, i) => (i !== 0 ? w[0].toUpperCase() : w[0]) + w.substring(1))
+    .map(
+      (w, i) =>
+        (i !== 0 ? w.charAt(0).toUpperCase() : w.charAt(0)) + w.substring(1),
+    )
     .join("");
 }
 
