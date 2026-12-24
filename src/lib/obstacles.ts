@@ -14,6 +14,17 @@ export const INK: Record<string, string> = {
   o: "#f08a24",
 };
 
+/** Floats up from Lucas every hundred points. */
+export const BONE = [
+  ".kkk......kkk.",
+  "kwwwk....kwwwk",
+  "kwwwwkkkkwwwwk",
+  ".kwwwwwwwwwwk.",
+  "kwwwwkkkkwwwwk",
+  "kwwwk....kwwwk",
+  ".kkk......kkk.",
+];
+
 export const HYDRANT = [
   "...kkkk...",
   "..krrrrk..",
