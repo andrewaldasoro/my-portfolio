@@ -1,5 +1,5 @@
 import { BODY, COAT, LEGS, LOW_BODY, LOW_LEGS, WAG } from "../lib/lucas";
-import { BIRD, BUSH, CAT, FLOCK, HYDRANT, INK } from "../lib/obstacles";
+import { BIRD, BONE, BUSH, CAT, FLOCK, HYDRANT, INK } from "../lib/obstacles";
 import { pixelText } from "../lib/pixel-font";
 import {
   createGame,
@@ -93,15 +93,16 @@ if (
       drawDust(ctx, ground, now);
 
     const points = score(game);
-    // A little love every hundred points.
+    // A treat every hundred points.
     if (game.phase === "running" && points >= 100 && points % 100 < 12) {
-      ctx.font = "20px system-ui";
-      ctx.textAlign = "center";
-      ctx.globalAlpha = 1 - (points % 100) / 12;
-      ctx.fillText(
-        "♥",
-        DOG.x + DOG.width,
-        ground - game.height - DOG.height - (points % 100),
+      const rise = points % 100;
+      ctx.globalAlpha = 1 - rise / 12;
+      drawDots(
+        ctx,
+        BONE,
+        INK,
+        DOG.x + DOG.width - ((BONE[0]?.length ?? 0) * DOT) / 2,
+        ground - game.height - DOG.height - rise,
       );
       ctx.globalAlpha = 1;
     }
