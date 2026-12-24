@@ -4,27 +4,6 @@ export const profile = {
   name: "Andrew Aldasoro",
   intro:
     "Full-stack developer in Canada. I build network management software in Go and Angular, and my own apps and open source on the side.",
-  // Each one links to the project with that slug.
-  now: [
-    {
-      doing: "Building",
-      name: "NetLiNQ EMS",
-      detail: "at BLiNQ Networks",
-      slug: "blinq",
-    },
-    {
-      doing: "Improving",
-      name: "QuickSnip",
-      detail: "my screenshot tool for macOS",
-      slug: "quick-snip",
-    },
-    {
-      doing: "Maintaining",
-      name: "cron-toolkit",
-      detail: "after its 1.0 release",
-      slug: "cron-toolkit",
-    },
-  ],
   // `detail` shows on hover and focus: nothing important goes only there.
   socials: [
     {
