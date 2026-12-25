@@ -115,7 +115,8 @@ describe("running", () => {
   });
 
   // A player with good timing must always be able to go on.
-  it.each([320, 800, 1200])("can always be won at %ipx wide", (width) => {
+  // The narrowest is the game on a phone 320px wide.
+  it.each([286, 800, 1200])("can always be won at %ipx wide", (width) => {
     const met = new Set<Kind>();
     for (let seed = 1; seed <= 25; seed++) {
       const game = createGame(width);
