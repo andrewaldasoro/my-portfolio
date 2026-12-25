@@ -8,7 +8,7 @@ import { profile } from "../data/profile";
       const id = name.toLowerCase();
       return (
         <li>
-          <a href={url} rel="me noopener" aria-describedby={`${id}-detail`}>
+          <a class="boxed" href={url} rel="me noopener" aria-describedby={`${id}-detail`}>
             <svg aria-hidden="true" width="22" height="22">
               <use href={`/icons.svg#${id}`} />
             </svg>
@@ -38,24 +38,7 @@ import { profile } from "../data/profile";
     display: flex;
     align-items: center;
     gap: 0.55rem;
-    border: 2px solid var(--color);
-    border-radius: 2rem;
-    background: var(--background-color);
-    padding: 0.4rem 1rem 0.4rem 0.7rem;
-    font-weight: 600;
-    text-decoration: none;
-    transition:
-      background-color 0.2s,
-      color 0.2s;
-  }
-
-  :global(.spreading) a {
-    background: none;
-  }
-
-  a:hover {
-    background: var(--color);
-    color: var(--background-color);
+    padding: 0.5rem 1rem 0.5rem 0.75rem;
   }
 
   svg {
@@ -71,7 +54,6 @@ import { profile } from "../data/profile";
     display: none;
     width: max-content;
     max-width: 16rem;
-    border-radius: 0.5rem;
     background: var(--color);
     color: var(--background-color);
     margin-bottom: 0.4rem;
