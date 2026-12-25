@@ -12,9 +12,9 @@ My projects, professional and personal, on a small and fast website.
 
 </div>
 
-|                                        Projects                                         |                                   Any color you like                                   |                            A page that does not exist                             |
-| :-------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------: | :-------------------------------------------------------------------------------: |
-| ![The projects page, with a drawn cover for each project](.github/images/projects.webp) | ![The home page in dark blue, with the color palette open](.github/images/colors.webp) | ![The 404 page, with its letters fallen in a pile](.github/images/not-found.webp) |
+|                                     Projects                                      |                                   Any color you like                                   |                            A page that does not exist                             |
+| :-------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------: | :-------------------------------------------------------------------------------: |
+| ![The projects page, as a timeline beside each job](.github/images/projects.webp) | ![The home page in dark blue, with the color palette open](.github/images/colors.webp) | ![The 404 page, with its letters fallen in a pile](.github/images/not-found.webp) |
 
 ## Highlights
 
