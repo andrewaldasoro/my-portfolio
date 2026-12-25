@@ -88,6 +88,26 @@ describe("projects", () => {
   );
 });
 
+describe("drawings", () => {
+  it.each([
+    ["quick-snip", ["frozen screen", "selection", "annotation"]],
+    ["wedding", []],
+    ["gocloak", ["organization", "members"]],
+    ["cron-toolkit", ["next run", "cron expression"]],
+    ["blinq", ["wireless network"]],
+    ["emergency-dispatch", ["responder", "incident"]],
+  ])("of %s has its parts named", (slug, labels) => {
+    open(`/projects/${slug}/`);
+    const svg = $(".cover svg");
+    expect(svg.getAttribute("aria-hidden")).toBe("true");
+    expect([...svg.querySelectorAll("text")].map((t) => text(t))).toEqual(
+      labels,
+    );
+    // Drawings share pages, so a repeated id would mix up their hatching.
+    expect(svg.querySelector("pattern")?.id).toBe(`hatch-${slug}`);
+  });
+});
+
 describe("social links", () => {
   it.each(["/", "/404/", "/offline/"])("are consistent in %s", (path) => {
     open(path);

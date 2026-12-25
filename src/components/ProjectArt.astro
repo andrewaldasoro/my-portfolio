@@ -1,21 +1,64 @@
 ---
 interface Props {
   slug: string;
+  /** Names the parts of the drawing, where there is room for it. */
+  labels?: boolean;
 }
 
-const { slug } = Astro.props;
-const known = [
-  "quick-snip",
-  "wedding",
-  "cron-toolkit",
-  "gocloak",
-  "blinq",
-  "emergency-dispatch",
-];
-if (!known.includes(slug)) throw new Error(`Draw a cover for ${slug} here`);
+interface Label {
+  text: string;
+  x: number;
+  y: number;
+  /** From the part to its name. */
+  leader: string;
+  /** The name is on the left of its leader. */
+  before?: boolean;
+}
+
+/** One entry per drawing. The words come from the text of each project. */
+const parts: Record<string, Label[]> = {
+  "quick-snip": [
+    { text: "frozen screen", x: 299, y: 36, leader: "M156 66V34h140" },
+    { text: "selection", x: 299, y: 87, leader: "M239 85h57" },
+    { text: "annotation", x: 299, y: 168, leader: "M205 134l13 32h78" },
+  ],
+  wedding: [],
+  gocloak: [
+    { text: "organization", x: 299, y: 140, leader: "M252 138h44" },
+    { text: "members", x: 299, y: 182, leader: "M268 180h28" },
+  ],
+  "cron-toolkit": [
+    { text: "next run", x: 299, y: 82, leader: "M218 80h78" },
+    { text: "cron expression", x: 299, y: 168, leader: "M254 166h42" },
+  ],
+  blinq: [{ text: "wireless network", x: 299, y: 52, leader: "M232 50h64" }],
+  "emergency-dispatch": [
+    { text: "responder", x: -9, y: 183, leader: "M55 181H-6", before: true },
+    { text: "incident", x: 329, y: 27, leader: "M298 25h28" },
+  ],
+};
+
+const { slug, labels = false } = Astro.props;
+const names = parts[slug];
+if (!names) throw new Error(`Draw a cover for ${slug} here`);
+const hatch = `hatch-${slug}`;
 ---
 
-<svg viewBox="0 0 320 200" aria-hidden="true">
+<svg
+  viewBox="0 0 320 200"
+  aria-hidden="true"
+  class:list={{ labelled: labels }}
+  style={`--hatch:url(#${hatch})`}
+>
+  <pattern
+    id={hatch}
+    width="5"
+    height="5"
+    patternUnits="userSpaceOnUse"
+    patternTransform="rotate(45)"
+  >
+    <path class="hatching" d="M0 0v5"></path>
+  </pattern>
   {
     slug === "quick-snip" && (
       <>
@@ -25,15 +68,17 @@ if (!known.includes(slug)) throw new Error(`Draw a cover for ${slug} here`);
         <circle class="fill" cx="74" cy="36" r="3" />
         <rect class="dashes" x="84" y="68" width="152" height="84" />
         <path class="fill" d="M80 64h8v8h-8zM156 64h8v8h-8zM232 64h8v8h-8zM80 106h8v8h-8zM232 106h8v8h-8zM80 148h8v8h-8zM156 148h8v8h-8zM232 148h8v8h-8z" />
-        <path class="bold" d="M204 132q-14-32-62-34M158 84l-18 13 15 17" />
+        <path d="M204 132q-14-32-62-34M158 84l-18 13 15 17" />
       </>
     )
   }
   {
     slug === "wedding" && (
       <>
-        <circle class="bold" cx="134" cy="122" r="42" />
-        <circle class="bold" cx="186" cy="122" r="42" />
+        <circle cx="134" cy="122" r="42" />
+        <circle cx="186" cy="122" r="42" />
+        <circle cx="134" cy="122" r="37" />
+        <circle cx="186" cy="122" r="37" />
         <path class="fill" d="M120 62h28l8 10-22 18-22-18z" />
         <g class="waves">
           <path class="fill" d="M214 48c-12-9-16-14-16-20a8 8 0 0 1 16-3 8 8 0 0 1 16 3c0 6-4 11-16 20z" />
@@ -46,9 +91,10 @@ if (!known.includes(slug)) throw new Error(`Draw a cover for ${slug} here`);
   {
     slug === "cron-toolkit" && (
       <>
-        <circle class="bold" cx="160" cy="80" r="56" />
+        <circle cx="160" cy="80" r="56" />
+        <circle cx="160" cy="80" r="51" />
         <path d="M160 34v8M160 118v8M114 80h8M198 80h8" />
-        <path class="bold" d="M160 80V52M160 80l22 13" />
+        <path d="M160 80V52M160 80l22 13" />
         <circle class="fill" cx="160" cy="80" r="4" />
         <g class="waves">
           {[80, 120, 160, 200, 240].map((x) => (
@@ -61,9 +107,9 @@ if (!known.includes(slug)) throw new Error(`Draw a cover for ${slug} here`);
   {
     slug === "gocloak" && (
       <>
-        <circle class="bold" cx="160" cy="48" r="26" />
+        <circle cx="160" cy="48" r="26" />
         <circle class="fill" cx="160" cy="42" r="5" />
-        <path class="bold" d="M160 74v50M160 96h14M160 110h20" />
+        <path d="M160 74v50M160 96h14M160 110h20" />
         <path class="thin" d="M160 124v14M70 152v-14h180v14M160 138v14" />
         <g class="waves">
           {[70, 160, 250].map((x) => (
@@ -104,41 +150,74 @@ if (!known.includes(slug)) throw new Error(`Draw a cover for ${slug} here`);
       </g>
     )
   }
+  {
+    labels && names.length > 0 && (
+      <g class="labels">
+        {names.map(({ text, x, y, leader, before }) => (
+          <>
+            <path class="thin" d={leader} />
+            <text x={x} y={y} text-anchor={before ? "end" : "start"}>
+              {text}
+            </text>
+          </>
+        ))}
+      </g>
+    )
+  }
 </svg>
 
 <style>
   svg {
+    display: block;
     width: 100%;
     height: 100%;
+    /* Names stand outside the drawing. */
+    overflow: visible;
     fill: none;
     stroke: currentColor;
     stroke-linecap: round;
     stroke-linejoin: round;
-    stroke-width: 4;
+    stroke-width: 1.5;
+  }
+
+  /* As thin on a phone as on a big screen. */
+  svg :not(.hatching) {
+    vector-effect: non-scaling-stroke;
   }
 
   .thin {
-    opacity: 0.45;
-    stroke-width: 2;
-  }
-
-  .bold {
-    stroke-width: 6;
+    opacity: 0.55;
+    stroke-width: 1;
   }
 
   .fill {
+    fill: var(--hatch);
+  }
+
+  .dashes,
+  .route {
+    stroke-dasharray: 6 5;
+  }
+
+  text {
     fill: currentColor;
     stroke: none;
+    font-size: 7.5px;
   }
 
-  .dashes {
-    stroke-dasharray: 8 8;
-    stroke-width: 3;
+  .labelled {
+    width: min(46rem, 100% - 18rem);
+    margin: 0 auto;
   }
 
-  .route {
-    stroke-dasharray: 1 10;
-    stroke-width: 6;
+  @container (width < 52rem) {
+    .labelled {
+      width: 100%;
+    }
+
+    .labels {
+      display: none;
+    }
   }
 
   .waves > * {
