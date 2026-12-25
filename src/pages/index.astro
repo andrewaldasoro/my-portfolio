@@ -1,11 +1,16 @@
 ---
-import ProjectCard from "../components/ProjectCard.astro";
+import ProjectCover from "../components/ProjectCover.astro";
 import SocialLinks from "../components/SocialLinks.astro";
 import { profile } from "../data/profile";
 import { projects } from "../data/projects";
 import Base from "../layouts/Base.astro";
+import { numberFigures } from "../lib/timeline";
 
-const featured = projects.filter((project) => project.featured);
+const figures = numberFigures(projects);
+const featured = [...figures].flatMap(([slug, figure]) => {
+  const project = projects.find((p) => p.slug === slug && p.featured);
+  return project ? [{ project, figure }] : [];
+});
 ---
 
 <Base
@@ -15,44 +20,138 @@ const featured = projects.filter((project) => project.featured);
   socialsOnPage
 >
   <section class="hero">
-    <div class="name">
-      <p class="hello clear"><span aria-hidden="true">👋</span> Hi, I'm</p>
-      <h1 data-cursor="text">{profile.name}</h1>
-    </div>
+    <p class="hello clear"><span aria-hidden="true">👋</span> Hi, I'm</p>
+    <h1 data-cursor="text">
+      {
+        profile.name.split(" ").map((word) => (
+          <>
+            <span class="word">
+              <span class="guide cap" />
+              <span class="guide x" />
+              {word}
+            </span>{" "}
+          </>
+        ))
+      }
+    </h1>
     <p class="clear">{profile.intro}</p>
     <SocialLinks />
   </section>
 
   <section>
     <h2>Projects</h2>
-    <div class="grid">
-      {featured.map((project) => <ProjectCard project={project} />)}
+    <div class="frame sheet">
+      {
+        featured.map(({ project, figure }) => (
+          <article>
+            <ProjectCover project={project} />
+            <div class="caption">
+              <p class="figure">Fig. {figure}</p>
+              <h3>
+                <span aria-hidden="true">{project.emoji}</span>{" "}
+                <a href={`/projects/${project.slug}/`}>{project.title}</a>
+              </h3>
+              <p class="summary">{project.summary}</p>
+            </div>
+          </article>
+        ))
+      }
     </div>
     <p class="more"><a href="/projects/">All projects</a></p>
   </section>
 </Base>
 
 <style>
+  /* As wide as the window, for the lines that cross it. */
   .hero {
     display: grid;
     align-content: center;
     justify-items: start;
     gap: 1.5rem;
     min-height: min(65dvh, 40rem);
-    padding: 3rem 0;
+    margin-inline: calc(50% - 50vw);
+    overflow-x: clip;
+    padding: 3rem calc(50vw - 50%);
   }
 
   h1 {
-    font-size: clamp(3.5rem, 14vw, 10rem);
+    --size: clamp(3.4rem, 14vw, 10rem);
+
+    font-size: var(--size);
     font-weight: 800;
     letter-spacing: -0.05em;
-    line-height: 0.9;
+    line-height: 1.02;
+  }
+
+  .word {
+    display: block;
+    white-space: nowrap;
+  }
+
+  /* Stands on the baseline, as tall as the letters of the visitor's font. */
+  .guide {
+    position: relative;
+    display: inline-block;
+    width: 0;
+    height: 0.72em;
+    height: 1cap;
+  }
+
+  .guide.x {
+    height: 1ex;
+  }
+
+  .guide::before {
+    position: absolute;
+    inset: 0 -200vw;
+    border: solid var(--color);
+    border-width: 1px 0;
+    opacity: 0.5;
+    content: "";
+  }
+
+  .guide.x::before {
+    border-width: 1px 0 0;
+    border-top-style: dashed;
+    opacity: 0.4;
+  }
+
+  /* Names of the lines, for the eyes only. */
+  .guide::after {
+    position: absolute;
+    left: calc(var(--size) * 4.7);
+    display: none;
+    font-size: 0.875rem;
+    font-weight: 400;
+    letter-spacing: 0;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .word:first-child .cap::after {
+    bottom: calc(100% + 0.3rem);
+    content: "cap height" / "";
+  }
+
+  .word:first-child .x::after {
+    bottom: calc(100% + 0.3rem);
+    content: "x-height" / "";
+  }
+
+  .word:last-child .cap::after {
+    top: calc(100% + 0.4rem);
+    content: "baseline" / "";
+  }
+
+  @media (width >= 50rem) {
+    .guide::after {
+      display: block;
+    }
   }
 
   .hero .hello {
     width: fit-content;
-    margin-bottom: 1rem;
-    font-size: clamp(1.9rem, 5.5vw, 3.25rem);
+    font-size: clamp(1.6rem, 4vw, 2.5rem);
     font-weight: 700;
     letter-spacing: -0.03em;
     line-height: 1.1;
@@ -89,6 +188,66 @@ const featured = projects.filter((project) => project.featured);
 
   h2 {
     margin-bottom: 1.5rem;
+  }
+
+  .frame {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    overflow: clip;
+    border: 1px solid var(--color);
+  }
+
+  /* Neighbors share one line, and the outer ones hide under the frame. */
+  article {
+    position: relative;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    margin: -1px 0 0 -1px;
+    border: solid var(--color);
+    border-width: 1px 0 0 1px;
+  }
+
+  article > :global(.cover) {
+    padding: 1.5rem 12%;
+  }
+
+  .caption {
+    display: grid;
+    grid-template-columns: 3.5rem 1fr;
+    align-items: baseline;
+    gap: 0.3rem 0.75rem;
+    border-top: 1px solid var(--color);
+    padding: 1rem 1.25rem 1.25rem;
+    transition:
+      background-color 0.2s,
+      color 0.2s;
+  }
+
+  h3 {
+    font-size: 1.5rem;
+  }
+
+  h3 a {
+    text-decoration: none;
+  }
+
+  /* The whole cell opens the project. */
+  h3 a::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+  }
+
+  .summary {
+    grid-column: 2;
+    line-height: 1.4;
+  }
+
+  @media (hover: hover) {
+    article:hover .caption {
+      background: var(--color);
+      color: var(--background-color);
+    }
   }
 
   .more {
