@@ -37,6 +37,10 @@ describe("navigation", () => {
     },
   );
 
+  it("no longer has the page of a removed project", () => {
+    expect(isBuilt("/projects/finger-chooser/")).toBe(false);
+  });
+
   it.each([
     ["/", null],
     ["/projects/", "page"],

@@ -46,7 +46,7 @@ test("nothing overflows at any width", async ({ page }) => {
 
 test("the navbar is easy to tap on the smallest phones", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
-  await page.goto("/projects/finger-chooser/");
+  await page.goto("/projects/quick-snip/");
   const targets = await page
     .locator(".site-header :is(a, button):visible")
     .evaluateAll((all) =>
