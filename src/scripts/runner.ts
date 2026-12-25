@@ -13,9 +13,12 @@ import {
   score,
   step,
 } from "../lib/runner";
+import { blend, skyAt } from "../lib/sky";
 
 /** A press this soon after losing was meant as a jump. */
 const RESTART_DELAY = 500;
+/** How many points the page takes to turn to day. */
+const MORNING = 10;
 
 const button = document.querySelector<HTMLButtonElement>("#runner");
 const canvas = button?.querySelector("canvas");
@@ -43,9 +46,27 @@ if (
   let last = 0;
   let endedAt = 0;
   let best = readBest();
+  /** The color of the page when this run began, and the one painted last. */
+  let before = "";
+  let painted = "";
   /** The score to beat in this run. */
   let target = best;
   bestText.textContent = String(best);
+
+  const root = document.documentElement;
+  const pageColor = (name: string) =>
+    getComputedStyle(root).getPropertyValue(name).trim();
+  /** The score with its fraction, so the sky moves smoothly. */
+  const time = () => game.distance / 40;
+  const morning = () => Math.min(time() / MORNING, 1);
+
+  /** Asks for the page in the color of the sky. The visitor's stays saved. */
+  const paintSky = () => {
+    const color = blend(before, skyAt(time()).color, morning());
+    if (color === painted) return;
+    painted = color;
+    document.dispatchEvent(new CustomEvent("sky", { detail: color }));
+  };
 
   const draw = (now: number) => {
     const { clientWidth: width, clientHeight: height } = canvas;
@@ -56,9 +77,11 @@ if (
     }
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     ctx.clearRect(0, 0, width, height);
-    ctx.fillStyle = getComputedStyle(canvas).color;
+    ctx.fillStyle = pageColor("--color");
 
     const ground = height - 14;
+    const sky = skyAt(time());
+    drawSky(ctx, width, ground, sky, morning());
     drawHills(ctx, width, ground, game.distance);
     ctx.fillRect(0, ground, width, 3);
     // Tufts of grass and pebbles make the speed visible.
@@ -127,6 +150,7 @@ if (
   const frame = (now: number) => {
     step(game, (now - last) / 1000);
     last = now;
+    paintSky();
     draw(now);
     if (game.phase === "running") requestAnimationFrame(frame);
     else end(now);
@@ -134,6 +158,7 @@ if (
 
   const end = (now: number) => {
     endedAt = now;
+    root.classList.remove("sky");
     const points = score(game);
     const record = points > best;
     if (record) {
@@ -165,6 +190,9 @@ if (
     const starting = game.phase === "ready";
     jump(game);
     if (!starting) return;
+    before = pageColor("--background-color");
+    painted = "";
+    root.classList.add("sky");
     show("Jump over things, duck under birds", "");
     last = performance.now();
     requestAnimationFrame(frame);
@@ -247,11 +275,62 @@ if (
     draw(performance.now());
   }).observe(canvas);
 
+  document.addEventListener("themechange", () => {
+    if (game.phase !== "running") draw(performance.now());
+  });
+
   // Lucas wags his tail while he waits.
   if (!reducedMotion.matches)
     setInterval(() => {
       if (game.phase === "ready" && !document.hidden) draw(performance.now());
     }, 250);
+}
+
+/** The sun by day, and the moon with its stars by night. */
+function drawSky(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  ground: number,
+  { sun, moon }: { sun: number; moon: number },
+  alpha: number,
+) {
+  const before = ctx.fillStyle;
+  const size = 4;
+  const half = (radius: number, y: number) =>
+    Math.round(Math.sqrt(Math.max(radius ** 2 - y ** 2, 0)) / size) * size;
+  /** A disc of squares. The moon misses the part another disc covers. */
+  const disc = (height: number, radius: number, crescent: boolean) => {
+    const x = Math.round(width * 0.62);
+    const middle = Math.round(ground + radius - height * (ground - 74));
+    for (let y = -radius; y < radius; y += size) {
+      if (middle + y + size > ground) break;
+      const side = half(radius, y + size / 2);
+      const end = crescent ? Math.min(side, 12 - side) : side;
+      if (end > -side) ctx.fillRect(x - side, middle + y, side + end, size);
+    }
+  };
+  if (sun > 0) {
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = "#ffe681";
+    disc(sun, 24, false);
+  }
+  if (moon > 0) {
+    ctx.fillStyle = "#fff8ee";
+    ctx.globalAlpha = moon * alpha;
+    for (let i = 1; i <= 22; i++) {
+      const star = i % 4 === 0 ? 3 : 2;
+      ctx.fillRect(
+        Math.round(((i * 0.618) % 1) * width),
+        Math.round(66 + ((i * i * 0.271) % 1) * 90),
+        star,
+        star,
+      );
+    }
+    ctx.globalAlpha = alpha;
+    disc(moon, 24, true);
+  }
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = before;
 }
 
 /** Two rows of hills. The far one passes more slowly. */

@@ -20,6 +20,8 @@ test("Lucas appears once the whole 404 is down, and can be played", async ({
   await expect(page).toHaveURL("/lucas/");
 
   const game = page.locator("#runner");
+  const root = page.locator("html");
+  const own = await root.evaluate((el) => getComputedStyle(el).backgroundColor);
   await expect.poll(() => ink(page, "#runner canvas")).toBeGreaterThan(500);
   await page.keyboard.press("Space");
   await expect(game).toHaveAttribute("data-phase", "running");
@@ -29,6 +31,8 @@ test("Lucas appears once the whole 404 is down, and can be played", async ({
   await page.keyboard.up("ArrowDown");
   expect(await page.evaluate(() => scrollY)).toBe(0);
   await expect(game).toHaveAttribute("data-phase", "over", { timeout: 6_000 });
+  // The whole page follows the sky, without a fade that trails behind.
+  await expect(root).toHaveCSS("background-color", "rgb(143, 208, 240)");
   await page.waitForTimeout(600); // A late press must not restart it.
   await game.click();
   await expect(game).toHaveAttribute("data-phase", "running");
@@ -44,4 +48,8 @@ test("Lucas appears once the whole 404 is down, and can be played", async ({
     "text-decoration-line",
     "underline",
   );
+
+  // The visitor's own color was only covered, never lost.
+  await page.goto("/projects/");
+  await expect(root).toHaveCSS("background-color", own);
 });

@@ -220,6 +220,72 @@ describe("the game", () => {
   });
 });
 
+describe("the sky of the game", () => {
+  const DAY = "#8fd0f0";
+  const start = async () => {
+    vi.useFakeTimers();
+    localStorage.setItem("background-color", "#1d2b53");
+    open("/lucas/");
+    await import("../src/scripts/colors");
+    document.dispatchEvent(new Event("prerenderingchange"));
+    await import("../src/scripts/runner");
+  };
+  const phase = () => $("#runner").dataset.phase;
+  const finish = () => {
+    while (phase() === "running") vi.advanceTimersByTime(16);
+  };
+
+  it("turns the whole page to day, little by little, and saves nothing", async () => {
+    await start();
+    expect(color()).toBe("#1d2b53");
+    press(" ");
+    vi.advanceTimersByTime(300);
+    expect(color()).not.toBe("#1d2b53");
+    expect(color()).not.toBe(DAY);
+    vi.advanceTimersByTime(1_700);
+    expect(phase()).toBe("running");
+    expect(color()).toBe(DAY);
+    expect(color("--color")).toBe("#000000");
+    finish();
+    expect(color()).toBe(DAY);
+    expect(localStorage.getItem("background-color")).toBe("#1d2b53");
+    expect(button("Midnight").ariaPressed).toBe("true");
+  });
+
+  it("gives the page back to a color chosen after a run, even the saved one", async () => {
+    await start();
+    press(" ");
+    finish();
+    button("Midnight").click();
+    expect(color()).toBe("#1d2b53");
+    expect(button("Undo").disabled).toBe(true);
+    vi.advanceTimersByTime(600);
+    press(" ");
+    expect(color()).toBe("#1d2b53");
+    vi.advanceTimersByTime(2_000);
+    expect(color()).toBe(DAY);
+  });
+
+  it("goes on during a run when a color is chosen, and saves it", async () => {
+    await start();
+    press(" ");
+    vi.advanceTimersByTime(2_000);
+    button("Sunflower").click();
+    expect(color()).toBe(DAY);
+    expect(localStorage.getItem("background-color")).not.toBe("#1d2b53");
+  });
+
+  it("shows the own color again when coming back to the page", async () => {
+    await start();
+    press(" ");
+    finish();
+    const back = new Event("pageshow");
+    Object.assign(back, { persisted: true });
+    window.dispatchEvent(back);
+    expect(color()).toBe("#1d2b53");
+  });
+});
+
 describe("the 404", () => {
   it.each([
     ["/nope", "/nope"],

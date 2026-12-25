@@ -38,6 +38,8 @@ function change(color: string, source?: Element) {
     // Storage is blocked: the color lasts until the next page.
   }
   mark();
+  // The sky of Lucas's game comes first until the run ends.
+  if (root.classList.contains("sky")) return;
   if (source && !reducedMotion.matches) spread(color, source);
   paint(color);
 }
@@ -79,8 +81,9 @@ function spread(color: string, source: Element) {
 }
 
 function choose(color: string, source?: Element) {
-  if (color === current) return;
-  history.push(current);
+  // The game may have left its sky on the page: any color can replace it.
+  if (color === readColor()) return;
+  if (color !== current) history.push(current);
   change(color, source);
 }
 
@@ -119,6 +122,10 @@ function refresh() {
   document.dispatchEvent(new Event("themechange"));
 }
 
+// Painted, but neither chosen nor saved.
+document.addEventListener("sky", (event) =>
+  paint((event as CustomEvent<string>).detail),
+);
 document.addEventListener("prerenderingchange", refresh);
 window.addEventListener("pageshow", (event) => {
   if (event.persisted) refresh();
