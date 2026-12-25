@@ -15,6 +15,7 @@
     "build:amplify": "DEPLOY_TO=amplify astro build && node scripts/check-dist.mjs .amplify/static",
     "preview": "astro preview",
     "check": "astro check",
+    "covers": "node --disable-warning=ExperimentalWarning scripts/draw-covers.mjs",
     "lint": "biome check",
     "test": "vitest run --dir src",
     "test:e2e": "playwright test",

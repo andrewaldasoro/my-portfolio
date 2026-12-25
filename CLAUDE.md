@@ -13,6 +13,7 @@ pnpm verify             # lint, types, unit tests, build, site tests: 3 seconds,
 pnpm verify --browser   # the same plus the browser tests: before a push
 pnpm dev
 pnpm build              # astro build, then scripts/check-dist.mjs
+pnpm covers <slug>      # draw the cover of a project from its model
 pnpm lint               # Biome; add --write to fix
 pnpm test               # unit tests in src/
 pnpm vitest run src/lib/color.test.ts        # one unit test file
@@ -45,7 +46,9 @@ TypeScript stays on 6 until `@astrojs/check` accepts 7.
 
 **The look: a technical drawing.** 1px lines with square corners in `--color`, drawings as thin lines with hatching, and a title block at the end of every page (`Base`'s `sheet` prop) except Lucas's, where the dedication comes last. Give framed areas the `sheet` class and boxed links or buttons the `boxed` class: both let a new color spread through. Emojis go in `<span class="emoji" aria-hidden="true">`, but never with the projects: they clash with the engraved covers. The lines through the name on the home page are measured in `cap` and `ex`, so they fit any font.
 
-**Covers.** Each project is a 3D model in `src/scripts/engraver.ts`, a distance function in GLSL. `node scripts/draw-covers.mjs` draws the still images in `src/assets/covers/`: run it after any change to that file, or the cover jumps when it starts to turn. One image is a mask for both the ink and the paper, so it follows every color. `covers.ts` swaps it for a live WebGL2 drawing under a mouse or the keyboard focus, and keeps the image with reduced motion, on slow computers and where shaders would block the page. The names of the parts are in `ProjectArt.astro`.
+**Covers.** Each project is a 3D model in `src/covers/`, a distance function in GLSL. `pnpm covers` draws its still images in `src/assets/covers/`, and a test fails when a model changed after that. One image is a mask for both the ink and the paper, so it follows every color. Under a mouse or the keyboard focus, `covers.ts` loads the model and swaps the image for a live WebGL2 drawing (`engraver.ts`, the same code that draws the images). It keeps the image with reduced motion, on slow computers and where shaders would block the page.
+
+**Adding a project.** Follow `.claude/skills/add-project/SKILL.md`. It also explains how to model a cover.
 
 **Text over the letters.** Give anything that has to be read the `clear` class.
 
