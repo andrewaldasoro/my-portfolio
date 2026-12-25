@@ -29,8 +29,8 @@ TypeScript stays on 6 until `@astrojs/check` accepts 7.
 
 ## Architecture
 
-- `src/data/`: all content, typed. Pages and cards derive from `projects.ts`; `data.test.ts` enforces the content rules. Every project needs a drawing in `ProjectArt.astro`, which is its cover everywhere; screenshots and code samples only show inside the project.
-- `src/lib/`: pure logic, unit-tested, no DOM.
+- `src/data/`: all content, typed. Pages and cards derive from `projects.ts`; `data.test.ts` enforces the content rules. Every project needs an emoji, a start month, and a drawing in `ProjectArt.astro`, which is its cover everywhere; screenshots and code samples only show inside the project.
+- `src/lib/`: pure logic, unit-tested, no DOM. `timeline.ts` orders the projects, puts each personal one beside the job it started during (the build fails if there is none), and numbers the drawings: `Fig. n` is the same on every page.
 - `src/scripts/`: browser behavior, covered by `tests/` and `e2e/`. Small enough that Astro inlines it, and the CSS, into each page.
 
 **Theme.** `--background-color` and `--color` on `<html>` drive every color. Backgrounds are random; text is black or white, whichever contrasts more (`readableText`). `applySavedTheme` runs inline in `<head>` before the first paint: its source is stringified, so it cannot reference anything outside its own body, and a test keeps its math equal to `readableText`. A page can fix its colors with `Base`'s `background` prop, as the 404 does. `colors.ts` runs the palette in the navbar (`src/data/palette.ts`) and announces changes with a `themechange` event on `document`.
@@ -42,6 +42,8 @@ TypeScript stays on 6 until `@astrojs/check` accepts 7.
 **Easter egg.** `/lucas/` is a hidden game in memory of Andrew's boxer, Lucas. Keep its tone warm: he never gets hurt, and losing still says he is a good boy. It opens by typing `lucas` or `dog` anywhere (`src/scripts/secret.ts`), or from the dog that walks in once every letter of the 404 is down. He jumps over what is on the ground and ducks under birds; a flock can only be ducked. Rules are in `src/lib/runner.ts`, drawings in `src/lib/lucas.ts`, `obstacles.ts` and `pixel-font.ts` (the score), as rows of dots. The only dedication is the credit at the end of the page. Do not link to it from visible pages.
 
 **Inline scripts.** Pages must not load script files, or the saved offline copy breaks; `check-dist.mjs` enforces it. Code imported by two scripts of one page becomes a file: import it from one of them.
+
+**The look: a technical drawing.** 1px lines with square corners in `--color`, drawings as thin lines with hatching, and a title block at the end of every page (`Base`'s `sheet` prop) except Lucas's, where the dedication comes last. Give framed areas the `sheet` class and boxed links or buttons the `boxed` class: both let a new color spread through. Emojis go beside titles and headings, in `<span class="emoji" aria-hidden="true">`. The lines through the name on the home page are measured in `cap` and `ex`, so they fit any font.
 
 **Text over the letters.** Give anything that has to be read the `clear` class.
 
