@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { numberFigures } from "../lib/timeline";
+import { scenes } from "../scripts/engraver";
 import { profile } from "./profile";
 import { projects } from "./projects";
 
@@ -26,10 +27,15 @@ describe("projects", () => {
       expect(p.start, p.slug).toMatch(/^20\d\d-(0[1-9]|1[0-2])$/);
   });
 
-  it("have an emoji each", () => {
-    expect(new Set(projects.map((p) => p.emoji)).size).toBe(projects.length);
+  it("have an engraved cover each, in both sizes", () => {
+    expect(Object.keys(scenes).sort()).toEqual(
+      projects.map((p) => p.slug).sort(),
+    );
     for (const p of projects)
-      expect(p.emoji, p.slug).toMatch(/^\p{Extended_Pictographic}/u);
+      for (const size of ["small", "large"])
+        expect(existsSync(`src/assets/covers/${p.slug}-${size}.webp`)).toBe(
+          true,
+        );
   });
 
   it("have summaries that fit a card", () => {

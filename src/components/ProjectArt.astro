@@ -11,192 +11,139 @@ interface Label {
   y: number;
   /** From the part to its name. */
   leader: string;
-  /** The name is on the left of its leader. */
-  before?: boolean;
 }
 
 /** One entry per drawing. The words come from the text of each project. */
 const parts: Record<string, Label[]> = {
   "quick-snip": [
-    { text: "frozen screen", x: 299, y: 36, leader: "M156 66V34h140" },
-    { text: "selection", x: 299, y: 87, leader: "M239 85h57" },
-    { text: "annotation", x: 299, y: 168, leader: "M205 134l13 32h78" },
+    { text: "frozen screen", x: 299, y: 36, leader: "M248 34h48" },
+    { text: "selection", x: 299, y: 87, leader: "M232 85h64" },
+    { text: "annotation", x: 299, y: 118, leader: "M196 116h100" },
   ],
   wedding: [],
   gocloak: [
-    { text: "organization", x: 299, y: 140, leader: "M252 138h44" },
-    { text: "members", x: 299, y: 182, leader: "M268 180h28" },
+    { text: "organization", x: 299, y: 150, leader: "M240 148h56" },
+    { text: "members", x: 299, y: 112, leader: "M224 110h72" },
   ],
   "cron-toolkit": [
-    { text: "next run", x: 299, y: 82, leader: "M218 80h78" },
-    { text: "cron expression", x: 299, y: 168, leader: "M254 166h42" },
+    { text: "next run", x: 299, y: 82, leader: "M158 80h138" },
+    { text: "cron expression", x: 299, y: 168, leader: "M240 166h56" },
   ],
-  blinq: [{ text: "wireless network", x: 299, y: 52, leader: "M232 50h64" }],
+  blinq: [{ text: "wireless network", x: 299, y: 36, leader: "M220 34h76" }],
   "emergency-dispatch": [
-    { text: "responder", x: -9, y: 183, leader: "M55 181H-6", before: true },
-    { text: "incident", x: 329, y: 27, leader: "M298 25h28" },
+    { text: "responder", x: 329, y: 170, leader: "M188 168h138" },
+    { text: "incident", x: 329, y: 27, leader: "M190 25h136" },
   ],
+};
+
+const images = import.meta.glob<{ default: ImageMetadata }>(
+  "../assets/covers/*.webp",
+  { eager: true },
+);
+const image = (size: string) => {
+  const file = images[`../assets/covers/${slug}-${size}.webp`];
+  if (!file) throw new Error(`Run scripts/draw-covers.mjs to draw ${slug}`);
+  return `url(${file.default.src})`;
 };
 
 const { slug, labels = false } = Astro.props;
 const names = parts[slug];
-if (!names) throw new Error(`Draw a cover for ${slug} here`);
-const hatch = `hatch-${slug}`;
+if (!names) throw new Error(`Name the parts of ${slug} here, or none`);
 ---
 
-<svg
-  viewBox="0 0 320 200"
+<div
+  class:list={["art", { labelled: labels }]}
+  style={`--small:${image("small")};--large:${image("large")}`}
+  data-cover={slug}
   aria-hidden="true"
-  class:list={{ labelled: labels }}
-  style={`--hatch:url(#${hatch})`}
 >
-  <pattern
-    id={hatch}
-    width="5"
-    height="5"
-    patternUnits="userSpaceOnUse"
-    patternTransform="rotate(45)"
-  >
-    <path class="hatching" d="M0 0v5"></path>
-  </pattern>
-  {
-    slug === "quick-snip" && (
-      <>
-        <path class="thin" d="M44 24h232q10 0 10 10v132q0 10-10 10H44q-10 0-10-10V34q0-10 10-10zM34 48h252" />
-        <circle class="fill" cx="50" cy="36" r="3" />
-        <circle class="fill" cx="62" cy="36" r="3" />
-        <circle class="fill" cx="74" cy="36" r="3" />
-        <rect class="dashes" x="84" y="68" width="152" height="84" />
-        <path class="fill" d="M80 64h8v8h-8zM156 64h8v8h-8zM232 64h8v8h-8zM80 106h8v8h-8zM232 106h8v8h-8zM80 148h8v8h-8zM156 148h8v8h-8zM232 148h8v8h-8z" />
-        <path d="M204 132q-14-32-62-34M158 84l-18 13 15 17" />
-      </>
-    )
-  }
-  {
-    slug === "wedding" && (
-      <>
-        <circle cx="134" cy="122" r="42" />
-        <circle cx="186" cy="122" r="42" />
-        <circle cx="134" cy="122" r="37" />
-        <circle cx="186" cy="122" r="37" />
-        <path class="fill" d="M120 62h28l8 10-22 18-22-18z" />
-        <g class="waves">
-          <path class="fill" d="M214 48c-12-9-16-14-16-20a8 8 0 0 1 16-3 8 8 0 0 1 16 3c0 6-4 11-16 20z" />
-          <path class="fill" d="M250 76c-8-6-10-9-10-13a5 5 0 0 1 10-2 5 5 0 0 1 10 2c0 4-2 7-10 13z" />
-          <path class="fill" d="M78 60c-9-7-12-10-12-15a6 6 0 0 1 12-2 6 6 0 0 1 12 2c0 5-3 8-12 15z" />
-        </g>
-      </>
-    )
-  }
-  {
-    slug === "cron-toolkit" && (
-      <>
-        <circle cx="160" cy="80" r="56" />
-        <circle cx="160" cy="80" r="51" />
-        <path d="M160 34v8M160 118v8M114 80h8M198 80h8" />
-        <path d="M160 80V52M160 80l22 13" />
-        <circle class="fill" cx="160" cy="80" r="4" />
-        <g class="waves">
-          {[80, 120, 160, 200, 240].map((x) => (
-            <path d={`M${x} 156v20M${x - 9} 161l18 10M${x + 9} 161l-18 10`} />
-          ))}
-        </g>
-      </>
-    )
-  }
-  {
-    slug === "gocloak" && (
-      <>
-        <circle cx="160" cy="48" r="26" />
-        <circle class="fill" cx="160" cy="42" r="5" />
-        <path d="M160 74v50M160 96h14M160 110h20" />
-        <path class="thin" d="M160 124v14M70 152v-14h180v14M160 138v14" />
-        <g class="waves">
-          {[70, 160, 250].map((x) => (
-            <path class="fill" d={`M${x} 154a8 8 0 0 1 0 16 8 8 0 0 1 0-16zM${x - 16} 190a16 14 0 0 1 32 0z`} />
-          ))}
-        </g>
-      </>
-    )
-  }
-  {
-    slug === "blinq" && (
-      <>
-        <path class="thin" d="M0 172q60-26 130-10t190-14" />
-        <path d="M160 66l-26 100M160 66l26 100M153 93h14M146 120h28M139 146h42M153 93l21 27-35 26M167 93l-21 27 35 26" />
-        <circle class="fill" cx="160" cy="56" r="8" />
-        <g class="waves">
-          <path d="M138 38a28 28 0 0 0 0 36M182 38a28 28 0 0 1 0 36" />
-          <path d="M122 25a48 48 0 0 0 0 62M198 25a48 48 0 0 1 0 62" />
-          <path d="M106 12a68 68 0 0 0 0 88M214 12a68 68 0 0 1 0 88" />
-        </g>
-        <path d="M32 160v-22l18-15 18 15v22zM249 154v-24l18-15 18 15v24zM50 123v-12M267 115v-12" />
-        <circle class="fill" cx="50" cy="110" r="4" />
-        <circle class="fill" cx="267" cy="99" r="4" />
-      </>
-    )
-  }
-  {
-    slug === "emergency-dispatch" && (
-      <g transform="translate(0 28)">
-        <path class="thin" d="M0-8l320-24M0 45l320-22M0 100l320-22M0 158l320-22M49-30l21 230M123-30l21 230M197-30l21 230M271-30l21 230" />
-        <path class="route" d="M66 153l73-5-5-57 74-5-5-57 72-5" />
-        <circle class="fill" cx="66" cy="153" r="9" />
-        <g class="waves">
-          <circle cx="275" cy="24" r="12" />
-          <circle cx="275" cy="24" r="21" />
-        </g>
-        <path class="fill" d="M275 24c-12-15-16-20-16-27a16 16 0 0 1 32 0c0 7-4 12-16 27z" />
-      </g>
-    )
-  }
   {
     labels && names.length > 0 && (
-      <g class="labels">
-        {names.map(({ text, x, y, leader, before }) => (
+      <svg viewBox="0 0 320 200">
+        {names.map(({ text, x, y, leader }) => (
           <>
-            <path class="thin" d={leader} />
-            <text x={x} y={y} text-anchor={before ? "end" : "start"}>
+            <path d={leader} />
+            <text x={x} y={y}>
               {text}
             </text>
           </>
         ))}
-      </g>
+      </svg>
     )
   }
-</svg>
+</div>
+
+<script>
+  import "../scripts/covers";
+</script>
 
 <style>
-  svg {
-    display: block;
+  .art {
+    --drawing: var(--large);
+
+    position: relative;
+    aspect-ratio: 1.6;
+  }
+
+  /* Its lines would blend into gray if the large one were shrunk. */
+  @container (width < 20rem) {
+    .art {
+      --drawing: var(--small);
+    }
+  }
+
+  /* One image is two masks. Its shape is the paper of the object, a bit away
+     from the page, and its light parts are the ink. */
+  .art::before,
+  .art::after {
+    position: absolute;
+    inset: 0;
+    mask: var(--drawing) center / 100% 100%;
+    content: "";
+  }
+
+  .art::before {
+    background: rgb(
+      from currentColor calc(255 - r) calc(255 - g) calc(255 - b) / 0.22
+    );
+  }
+
+  .art::after {
+    background: currentColor;
+    mask-mode: luminance;
+  }
+
+  /* While it turns, see scripts/covers.ts. */
+  .art.live::before,
+  .art.live::after {
+    visibility: hidden;
+  }
+
+  .art :global(canvas) {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
+  }
+
+  svg {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
     /* Names stand outside the drawing. */
     overflow: visible;
     fill: none;
     stroke: currentColor;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-width: 1.5;
+    transition: opacity 0.2s;
   }
 
-  /* As thin on a phone as on a big screen. */
-  svg :not(.hatching) {
+  path {
     vector-effect: non-scaling-stroke;
   }
 
-  .thin {
-    opacity: 0.55;
-    stroke-width: 1;
-  }
-
-  .fill {
-    fill: var(--hatch);
-  }
-
-  .dashes,
-  .route {
-    stroke-dasharray: 6 5;
+  /* The parts move away from their names. */
+  .live svg {
+    opacity: 0;
   }
 
   text {
@@ -215,34 +162,8 @@ const hatch = `hatch-${slug}`;
       width: 100%;
     }
 
-    .labels {
+    svg {
       display: none;
-    }
-  }
-
-  .waves > * {
-    animation: pulse 2.4s infinite;
-  }
-
-  .waves > :nth-child(2) {
-    animation-delay: 0.3s;
-  }
-
-  .waves > :nth-child(3) {
-    animation-delay: 0.6s;
-  }
-
-  .waves > :nth-child(4) {
-    animation-delay: 0.9s;
-  }
-
-  .waves > :nth-child(5) {
-    animation-delay: 1.2s;
-  }
-
-  @keyframes pulse {
-    50% {
-      opacity: 0.2;
     }
   }
 </style>

@@ -29,7 +29,7 @@ TypeScript stays on 6 until `@astrojs/check` accepts 7.
 
 ## Architecture
 
-- `src/data/`: all content, typed. Pages and cards derive from `projects.ts`; `data.test.ts` enforces the content rules. Every project needs an emoji, a start month, and a drawing in `ProjectArt.astro`, which is its cover everywhere; screenshots and code samples only show inside the project.
+- `src/data/`: all content, typed. Pages and cards derive from `projects.ts`; `data.test.ts` enforces the content rules. Every project needs a start month and an engraved cover, used everywhere; screenshots and code samples only show inside the project.
 - `src/lib/`: pure logic, unit-tested, no DOM. `timeline.ts` orders the projects, puts each personal one beside the job it started during (the build fails if there is none), and numbers the drawings: `Fig. n` is the same on every page.
 - `src/scripts/`: browser behavior, covered by `tests/` and `e2e/`. Small enough that Astro inlines it, and the CSS, into each page.
 
@@ -43,7 +43,9 @@ TypeScript stays on 6 until `@astrojs/check` accepts 7.
 
 **Inline scripts.** Pages must not load script files, or the saved offline copy breaks; `check-dist.mjs` enforces it. Code imported by two scripts of one page becomes a file: import it from one of them.
 
-**The look: a technical drawing.** 1px lines with square corners in `--color`, drawings as thin lines with hatching, and a title block at the end of every page (`Base`'s `sheet` prop) except Lucas's, where the dedication comes last. Give framed areas the `sheet` class and boxed links or buttons the `boxed` class: both let a new color spread through. Emojis go beside titles and headings, in `<span class="emoji" aria-hidden="true">`. The lines through the name on the home page are measured in `cap` and `ex`, so they fit any font.
+**The look: a technical drawing.** 1px lines with square corners in `--color`, drawings as thin lines with hatching, and a title block at the end of every page (`Base`'s `sheet` prop) except Lucas's, where the dedication comes last. Give framed areas the `sheet` class and boxed links or buttons the `boxed` class: both let a new color spread through. Emojis go in `<span class="emoji" aria-hidden="true">`, but never with the projects: they clash with the engraved covers. The lines through the name on the home page are measured in `cap` and `ex`, so they fit any font.
+
+**Covers.** Each project is a 3D model in `src/scripts/engraver.ts`, a distance function in GLSL. `node scripts/draw-covers.mjs` draws the still images in `src/assets/covers/`: run it after any change to that file, or the cover jumps when it starts to turn. One image is a mask for both the ink and the paper, so it follows every color. `covers.ts` swaps it for a live WebGL2 drawing under a mouse or the keyboard focus, and keeps the image with reduced motion, on slow computers and where shaders would block the page. The names of the parts are in `ProjectArt.astro`.
 
 **Text over the letters.** Give anything that has to be read the `clear` class.
 

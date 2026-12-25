@@ -43,7 +43,7 @@ const preview =
   sheet={project.title}
 >
   <article>
-    <h1><span class="emoji" aria-hidden="true">{project.emoji}</span> {project.title}</h1>
+    <h1>{project.title}</h1>
     <p class="clear lead">{project.summary}</p>
     {
       project.links.length > 0 && (
@@ -63,7 +63,7 @@ const preview =
         <span class="figure">Fig. {figure}</span>
         <ProjectDates project={project} />
       </p>
-      <div class="frame sheet">
+      <div class="frame sheet" data-turns>
         <ProjectCover project={project} labels />
       </div>
     </div>
@@ -73,9 +73,7 @@ const preview =
         {
           project.highlights.length > 0 && (
             <>
-              <h2>
-                <span class="emoji" aria-hidden="true">💡</span> What was interesting
-              </h2>
+              <h2>What was interesting</h2>
               <ul class="highlights">
                 {project.highlights.map((text) => (
                   <li>{text}</li>
@@ -86,7 +84,7 @@ const preview =
         }
       </div>
       <div class="clear stack">
-        <h2><span class="emoji" aria-hidden="true">🧰</span> Built with</h2>
+        <h2>Built with</h2>
         <ul>
           {project.stack.map((name) => <li>{name}</li>)}
         </ul>

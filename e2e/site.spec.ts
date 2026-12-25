@@ -134,3 +134,24 @@ test.describe("on a touch screen", () => {
     await expect(page.locator("#cursor")).toHaveCount(0);
   });
 });
+
+test("a project turns under the mouse, unless motion is unwelcome", async ({
+  page,
+}) => {
+  const cover = page.locator('[data-cover="cron-toolkit"]');
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const link = page.getByRole("link", { name: "cron-toolkit" });
+  await link.hover();
+  await page.waitForTimeout(300);
+  await expect(cover.locator("canvas")).toHaveCount(0);
+
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await link.hover({ position: { x: 5, y: 5 } });
+  await expect(cover).toHaveClass(/live/);
+  // The hands of its clock keep moving.
+  const drawing = () =>
+    cover.locator("canvas").evaluate((c: HTMLCanvasElement) => c.toDataURL());
+  const before = await drawing();
+  await expect.poll(drawing).not.toBe(before);
+});

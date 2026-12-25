@@ -22,8 +22,6 @@ export interface Social extends Link {
 export interface Project {
   slug: string;
   title: string;
-  /** Shown beside the title, and hidden from screen readers. */
-  emoji: string;
   group: ProjectGroup;
   /** A personal project must start during a job: the timeline needs one. */
   start: Month;

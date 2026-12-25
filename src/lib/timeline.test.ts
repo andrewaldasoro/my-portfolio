@@ -13,7 +13,6 @@ const project = (
   start,
   ...(end && { end }),
   title: slug,
-  emoji: "🧪",
   featured: false,
   summary: "",
   description: [],

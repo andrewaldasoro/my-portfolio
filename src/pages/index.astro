@@ -43,12 +43,11 @@ const featured = [...figures].flatMap(([slug, figure]) => {
     <div class="frame sheet">
       {
         featured.map(({ project, figure }) => (
-          <article>
+          <article data-turns>
             <ProjectCover project={project} />
             <div class="caption">
               <p class="figure">Fig. {figure}</p>
               <h3>
-                <span class="emoji" aria-hidden="true">{project.emoji}</span>{" "}
                 <a href={`/projects/${project.slug}/`}>{project.title}</a>
               </h3>
               <p class="summary">{project.summary}</p>
@@ -211,10 +210,6 @@ const featured = [...figures].flatMap(([slug, figure]) => {
     margin: -1px 0 0 -1px;
     border: solid var(--color);
     border-width: 1px 0 0 1px;
-  }
-
-  article > :global(.cover) {
-    padding: 1.5rem 12%;
   }
 
   .caption {
