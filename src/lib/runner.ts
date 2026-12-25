@@ -113,6 +113,8 @@ export interface Game {
   low: boolean;
   speed: number;
   distance: number;
+  /** How long the run has lasted. */
+  seconds: number;
   obstacles: Obstacle[];
   /** Distance left until the next obstacle appears. */
   gap: number;
@@ -127,6 +129,7 @@ export function createGame(width: number): Game {
     low: false,
     speed: START_SPEED,
     distance: 0,
+    seconds: 0,
     obstacles: [],
     gap: START_SPEED * 0.5,
   };
@@ -184,6 +187,7 @@ export function step(
 ): void {
   if (game.phase !== "running") return;
   const time = Math.max(0, Math.min(seconds, MAX_STEP));
+  game.seconds += time;
 
   const gravity = game.low ? GRAVITY * DIVE : GRAVITY;
   game.height += game.velocity * time - (gravity * time ** 2) / 2;
