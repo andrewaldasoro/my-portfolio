@@ -223,7 +223,10 @@ p {
   background: none;
 }
 
-/* Their own fades would trail behind the color they inherit. */
+/* Their own fades would trail behind the color they inherit, or the sky of
+   Lucas's game, which changes all the time. */
+.sky,
+.sky *,
 .spreading * {
   /* biome-ignore lint/complexity/noImportantStyles: overrides every rule on purpose. */
   transition: none !important;
