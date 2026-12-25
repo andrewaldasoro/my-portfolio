@@ -144,12 +144,6 @@ p {
   }
 }
 
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
-  gap: calc(var(--gap) * 1.5) var(--gap);
-}
-
 .letters {
   position: fixed;
   inset: 0;

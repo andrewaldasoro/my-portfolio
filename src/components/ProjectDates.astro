@@ -1,0 +1,21 @@
+---
+import type { Project } from "../data/types";
+import { formatMonth } from "../lib/timeline";
+
+interface Props {
+  project: Project;
+}
+
+const { start, end, group } = Astro.props.project;
+---
+
+<span class="dates">
+  <time datetime={start}>{formatMonth(start)}</time>
+  {
+    group === "professional" && (
+      <>
+        {" "}to {end ? <time datetime={end}>{formatMonth(end)}</time> : "now"}
+      </>
+    )
+  }
+</span>
