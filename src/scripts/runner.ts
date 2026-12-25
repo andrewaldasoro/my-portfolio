@@ -17,8 +17,8 @@ import { blend, skyAt } from "../lib/sky";
 
 /** A press this soon after losing was meant as a jump. */
 const RESTART_DELAY = 500;
-/** How many points the page takes to turn to day. */
-const MORNING = 10;
+/** How many seconds the page takes to turn to day. */
+const MORNING = 1.5;
 
 const button = document.querySelector<HTMLButtonElement>("#runner");
 const canvas = button?.querySelector("canvas");
@@ -55,13 +55,11 @@ if (
   const root = document.documentElement;
   const pageColor = (name: string) =>
     getComputedStyle(root).getPropertyValue(name).trim();
-  /** The score with its fraction, so the sky moves smoothly. */
-  const time = () => game.distance / 40;
-  const morning = () => Math.min(time() / MORNING, 1);
+  const morning = () => Math.min(game.seconds / MORNING, 1);
 
   /** Asks for the page in the color of the sky. The visitor's stays saved. */
   const paintSky = () => {
-    const color = blend(before, skyAt(time()).color, morning());
+    const color = blend(before, skyAt(game.seconds).color, morning());
     if (color === pageColor("--background-color")) return;
     document.dispatchEvent(new CustomEvent("sky", { detail: color }));
   };
@@ -78,7 +76,7 @@ if (
     ctx.fillStyle = pageColor("--color");
 
     const ground = height - 14;
-    const sky = skyAt(time());
+    const sky = skyAt(game.seconds);
     drawSky(ctx, width, ground, sky, morning());
     drawHills(ctx, width, ground, game.distance);
     ctx.fillRect(0, ground, width, 3);
@@ -149,6 +147,8 @@ if (
     step(game, (now - last) / 1000);
     last = now;
     paintSky();
+    // Ends any fade of the text, before the last drawing.
+    if (game.phase !== "running") root.classList.remove("sky");
     draw(now);
     if (game.phase === "running") requestAnimationFrame(frame);
     else end(now);
@@ -156,7 +156,6 @@ if (
 
   const end = (now: number) => {
     endedAt = now;
-    root.classList.remove("sky");
     const points = score(game);
     const record = points > best;
     if (record) {

@@ -86,11 +86,23 @@ describe("running", () => {
     expect(game.speed).toBeLessThanOrEqual(640);
   });
 
+  it("counts the time, no matter how fast the dog runs", () => {
+    for (const speed of [320, 640]) {
+      const game = createGame(800);
+      jump(game);
+      game.gap = 1e6;
+      game.speed = speed;
+      run(game, 10);
+      expect(game.seconds).toBeCloseTo(10, 1);
+    }
+  });
+
   it("does not jump ahead after a long pause", () => {
     const game = createGame(800);
     jump(game);
     step(game, 60, seeded(1));
     expect(score(game)).toBeLessThan(5);
+    expect(game.seconds).toBeLessThan(0.1);
   });
 
   // The first frame can carry a time from just before the press.

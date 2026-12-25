@@ -28,7 +28,8 @@ function start() {
     ratio: Math.min(devicePixelRatio, 2),
   });
   const shade = () => {
-    const style = getComputedStyle(document.documentElement);
+    // The color that was set: the computed one may still be fading.
+    const { style } = document.documentElement;
     // White letters behind black text and the reverse, so text stays readable.
     return style.getPropertyValue("--color").trim() === "#ffffff" ? 0 : 1;
   };
