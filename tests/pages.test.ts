@@ -116,6 +116,12 @@ it("introduces Andrew and his projects in the timeline's order", () => {
   ]);
 });
 
+it("measures the name's lines in browsers without cap units too", () => {
+  open("/");
+  const styles = [...document.querySelectorAll("style")].map(text).join("");
+  expect(styles).toMatch(/height:\s*0?\.72em/);
+});
+
 it("tells the projects as a timeline, beside the job of their time", () => {
   open("/projects/");
   const eras = [...document.querySelectorAll(".era")].map((era) =>

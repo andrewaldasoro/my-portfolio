@@ -94,7 +94,13 @@ const featured = [...figures].flatMap(([slug, figure]) => {
     display: inline-block;
     width: 0;
     height: 0.72em;
-    height: 1cap;
+  }
+
+  /* Two heights in one rule would be merged into the last one. */
+  @supports (height: 1cap) {
+    .guide {
+      height: 1cap;
+    }
   }
 
   .guide.x {
@@ -247,6 +253,10 @@ const featured = [...figures].flatMap(([slug, figure]) => {
     article:hover .caption {
       background: var(--color);
       color: var(--background-color);
+    }
+
+    article:hover h3 a {
+      outline-color: var(--background-color);
     }
   }
 

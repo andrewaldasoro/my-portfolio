@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Month, Project, ProjectGroup } from "../data/types";
-import { buildTimeline, formatMonth, numberFigures } from "./timeline";
+import { buildTimeline, numberFigures } from "./timeline";
 
 const project = (
   slug: string,
@@ -33,8 +33,11 @@ const shuffled = [old, first, recent, job, last];
 afterEach(() => vi.unstubAllEnvs());
 
 describe("formatMonth", () => {
-  it("writes months in words, in any time zone", () => {
+  it("writes months in words, in any time zone", async () => {
     vi.stubEnv("TZ", "America/Toronto");
+    // The formatter keeps the zone it was created in.
+    vi.resetModules();
+    const { formatMonth } = await import("./timeline");
     expect(formatMonth("2026-10")).toBe("October 2026");
     expect(formatMonth("2021-02")).toBe("February 2021");
   });

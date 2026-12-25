@@ -56,13 +56,52 @@ test("colors change as fast as someone clicks, and stay", async ({ page }) => {
 });
 
 test("framed areas let a new color through", async ({ page }) => {
+  for (const [path, framed] of [
+    ["/", ".title-block"],
+    ["/format-text/", "select, textarea, output"],
+    ["/lucas/", ".game, .controls button"],
+  ] as const) {
+    await page.goto(path);
+    const areas = await page.locator(framed).all();
+    for (const area of areas)
+      await expect(area).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    await page.evaluate(() => {
+      document.documentElement.classList.add("spreading");
+    });
+    for (const area of areas)
+      await expect
+        .soft(area, path)
+        .toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  }
+});
+
+test("a job never looks like a personal project on a phone", async ({
+  page,
+}) => {
+  await page.goto("/projects/");
+  const width = () =>
+    page
+      .getByRole("heading", { name: "Work" })
+      .last()
+      .evaluate((heading) => heading.getBoundingClientRect().width);
+  // Beside each other, one heading over the column is enough.
+  expect(await width()).toBeLessThan(2);
+  await page.setViewportSize({ width: 390, height: 800 });
+  expect(await width()).toBeGreaterThan(50);
+});
+
+test("the keyboard focus shows on a project under the mouse", async ({
+  page,
+}) => {
   await page.goto("/");
-  const block = page.locator(".title-block");
-  await expect(block).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-  await page.evaluate(() => {
-    document.documentElement.classList.add("spreading");
-  });
-  await expect(block).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  const link = page.getByRole("link", { name: "QuickSnip" });
+  await link.hover();
+  await page.keyboard.press("Tab");
+  await link.focus();
+  const caption = page.locator(".caption").first();
+  await expect(caption).toHaveCSS("background-color", "rgb(0, 0, 0)");
+  await expect(link).toHaveCSS("outline-style", "solid");
+  await expect(link).not.toHaveCSS("outline-color", "rgb(0, 0, 0)");
 });
 
 test("the cursor follows the mouse and gives way to the palette", async ({
