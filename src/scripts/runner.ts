@@ -1,5 +1,5 @@
 import { BODY, COAT, LEGS, LOW_BODY, LOW_LEGS, WAG } from "../lib/lucas";
-import { BIRD, BONE, BUSH, CAT, FLOCK, HYDRANT, INK } from "../lib/obstacles";
+import { BIRD, BONE, FLOCK, INK } from "../lib/obstacles";
 import { pixelText } from "../lib/pixel-font";
 import {
   createGame,
@@ -7,13 +7,13 @@ import {
   DOT,
   duck,
   type Game,
+  GROUND,
   isLow,
   jump,
   score,
   step,
 } from "../lib/runner";
 
-const GROUND = { hydrant: HYDRANT, bush: BUSH, cat: CAT };
 /** A press this soon after losing was meant as a jump. */
 const RESTART_DELAY = 500;
 

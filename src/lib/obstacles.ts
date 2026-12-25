@@ -9,8 +9,10 @@ export const INK: Record<string, string> = {
   G: "#35713a",
   h: "#7cbf6b",
   c: "#8d8f99", // cat
+  l: "#c3c6cf", // metal in the light
   y: "#f7d84a",
-  b: "#5f7fb5", // bird
+  b: "#5f7fb5", // bird, water and glass
+  n: "#2f5fa8", // stripe of the truck
   o: "#f08a24",
 };
 
@@ -72,6 +74,85 @@ export const CAT = [
   "..kwcckcccccck.",
   "..kwckkcccccck.",
   "..kkkkkkkkkkkk.",
+];
+
+/** A tennis ball somebody left behind. */
+export const BALL = [
+  "..kkkk..",
+  ".kywyyk.",
+  "kywyyyyk",
+  "kwyyyywk",
+  "kyyyywyk",
+  "kyyywyyk",
+  ".kywyyk.",
+  "..kkkk..",
+];
+
+export const PUDDLE = [
+  "....kkkkkkkkkkkkkkkkkkkkkkkkkkkk....",
+  ".kkkbbbwwwwbbbbbbbbbbbbbbwwbbbbbkkk.",
+  "kbbbbbbbbbbbbbwwwwwwbbbbbbbbbbbbbbbk",
+  ".kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.",
+];
+
+const RIBS = ".klcclcclccck.";
+const HOOP = ".kkkkkkkkkkkk.";
+export const CAN = [
+  ".....kkkk.....",
+  "....k....k....",
+  HOOP,
+  "kllllllcccccck",
+  "kkkkkkkkkkkkkk",
+  ...Array<string[]>(3).fill([RIBS, RIBS, RIBS, RIBS, RIBS, HOOP]).flat(),
+  RIBS,
+  RIBS,
+  HOOP,
+];
+
+/** One picket, six times. */
+export const FENCE = [
+  "..k...",
+  ".kwk..",
+  "kwwwk.",
+  "kwwwk.",
+  "kwwwkk",
+  "kwwwll",
+  "kwwwkk",
+  "kwwwk.",
+  "kwwwk.",
+  "kwwwkk",
+  "kwwwll",
+  "kwwwkk",
+  "kwwwk.",
+  "kkkkk.",
+].map((row) => row.repeat(6));
+
+export const TRUCK = [
+  "..........kkkkkkkkkkkkkkkkkkkkkkkkkkkkk.",
+  ".........kwwwwwwwwwwwwwwwwwwwwwwwwwwwwwk",
+  ".........kwwwwwwwwwwwwwwwwwwwwwwwwwwwwwk",
+  ".....kkkkkwwwwwwwwwwwwwwwwwwwwwwwwwwwwwk",
+  "....kbbbbkwwwwwwwkkkkkkkkkkkkkkkwwwwwwwk",
+  "....kbwbbkwwwwwwwkwkwwwwwwwwwkwkwwwwwwwk",
+  "...kbwbbbkwwwwwwwkwwkwwwwwwwkwwkwwwwwwwk",
+  "...kbbbbbkwwwwwwwkwwwkwwwwwkwwwkwwwwwwwk",
+  "...kbbbbbkwwwwwwwkwwwwkkkkkwwwwkwwwwwwwk",
+  "..kbbbbbbkwwwwwwwkwwwwwwrwwwwwwkwwwwwwwk",
+  "..kbbbbbbkwwwwwwwkwwwwwwwwwwwwwkwwwwwwwk",
+  "..kbbbbbbkwwwwwwwkkkkkkkkkkkkkkkwwwwwwwk",
+  "..kkkkkkkkwwwwwwwwwwwwwwwwwwwwwwwwwwwwwk",
+  ".kwwwwwwwkwwwwwwwwwwwwwwwwwwwwwwwwwwwwwk",
+  "kwwwwwwwwkrrrrrrrrrrrrrrrrrrrrrrrrrrrrrk",
+  "kwwwwwwwwkrrrrrrrrrrrrrrrrrrrrrrrrrrrrrk",
+  "kywwwwwkwknnnnnnnnnnnnnnnnnnnnnnnnnnnnnk",
+  "kywwwwwwwknnnnnnnnnnnnnnnnnnnnnnnnnnnnnk",
+  "kwwwwwwwwkwwwwwwwwwwwwwwwwwwwwwwwwwwwwwk",
+  "kwwkkkkwwkwwwwwwwwwwwwwwwwwwkkkkkwwwwwwk",
+  "kwkkkkkkwkwwwwwwwwwwwwwwwwwkkkkkkkwwwwwk",
+  "kkkkcckkkkkkkkkkkkkkkkkkkkkkkcckkkkkkkkk",
+  "..kkcckk..................kkkcckkk......",
+  "..kkkkkk...................kkkkkk.......",
+  "...kkkk.....................kkkk........",
 ];
 
 /** Two frames: wings up and wings down. */

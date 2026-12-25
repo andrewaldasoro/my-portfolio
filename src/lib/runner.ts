@@ -1,6 +1,17 @@
 /** Rules of the game with Lucas. Distances are in CSS pixels, times in seconds. */
 
-import { BIRD, BUSH, CAT, FLOCK, HYDRANT } from "./obstacles";
+import {
+  BALL,
+  BIRD,
+  BUSH,
+  CAN,
+  CAT,
+  FENCE,
+  FLOCK,
+  HYDRANT,
+  PUDDLE,
+  TRUCK,
+} from "./obstacles";
 
 /** Size of one dot of the drawings. */
 export const DOT = 2.5;
@@ -20,7 +31,18 @@ const MERCY = 8;
 /** How high birds fly: over a dog lying low, into a standing one. */
 const FLIGHT = 30;
 
-export type Kind = "hydrant" | "bush" | "cat" | "bird" | "flock";
+/** What stands on the ground, to jump over. */
+export const GROUND = {
+  ball: BALL,
+  hydrant: HYDRANT,
+  bush: BUSH,
+  cat: CAT,
+  puddle: PUDDLE,
+  can: CAN,
+  fence: FENCE,
+  truck: TRUCK,
+};
+export type Kind = keyof typeof GROUND | "bird" | "flock";
 
 const onGround = (rows: readonly string[]) => ({
   y: 0,
@@ -31,9 +53,14 @@ const bird = { ...onGround(BIRD[0]), y: FLIGHT };
 
 export const KINDS: Record<Kind, { y: number; width: number; height: number }> =
   {
+    ball: onGround(BALL),
     hydrant: onGround(HYDRANT),
     bush: onGround(BUSH),
     cat: onGround(CAT),
+    puddle: onGround(PUDDLE),
+    can: onGround(CAN),
+    fence: onGround(FENCE),
+    truck: onGround(TRUCK),
     bird,
     // Taller than the highest jump: the only way is under it.
     flock: {
@@ -44,13 +71,27 @@ export const KINDS: Record<Kind, { y: number; width: number; height: number }> =
   };
 
 /** The score at which each kind starts to appear. */
-const SINCE: Record<Kind, number> = {
+export const SINCE: Record<Kind, number> = {
+  ball: 0,
   hydrant: 0,
   bush: 0,
   cat: 0,
   bird: 40,
+  puddle: 60,
   flock: 90,
+  can: 120,
+  fence: 180,
+  truck: 350,
 };
+
+/** Small enough to come two in a row, for one jump over both. */
+export const SMALL: Kind[] = ["ball", "hydrant", "bush", "cat"];
+export const PAIRS_SINCE = 250;
+/** Too narrow to land in. */
+export const PAIR_SPACE = 20;
+const PAIR_SHARE = 0.4;
+/** The rest is for jumping. */
+const FLYING_SHARE = 1 / 3;
 
 interface Obstacle {
   kind: Kind;
@@ -107,6 +148,35 @@ export function duck(game: Game, low: boolean): void {
 
 export const isLow = (game: Game) => game.low && game.height === 0;
 
+/** Brings in what comes next and returns how wide it is. */
+function send(game: Game, random: () => number): number {
+  const pick = (kinds: Kind[]) =>
+    kinds[Math.floor(random() * kinds.length)] ?? "bush";
+  const points = score(game);
+  const flies = random() < FLYING_SHARE && points >= SINCE.bird;
+  const kinds = [
+    pick(
+      (Object.keys(KINDS) as Kind[]).filter(
+        (kind) => points >= SINCE[kind] && KINDS[kind].y > 0 === flies,
+      ),
+    ),
+  ];
+  if (
+    points >= PAIRS_SINCE &&
+    SMALL.includes(kinds[0] as Kind) &&
+    random() < PAIR_SHARE
+  )
+    kinds.push(pick(SMALL));
+
+  let width = -PAIR_SPACE;
+  for (const kind of kinds) {
+    width += PAIR_SPACE;
+    game.obstacles.push({ kind, x: game.width + width, ...KINDS[kind] });
+    width += KINDS[kind].width;
+  }
+  return width;
+}
+
 export function step(
   game: Game,
   seconds: number,
@@ -131,12 +201,7 @@ export function step(
   game.obstacles = game.obstacles.filter(({ x, width }) => x + width > 0);
 
   if (game.gap <= 0) {
-    const kinds = (Object.keys(KINDS) as Kind[]).filter(
-      (kind) => score(game) >= SINCE[kind],
-    );
-    const kind = kinds[Math.floor(random() * kinds.length)] ?? "bush";
-    const { width } = KINDS[kind];
-    game.obstacles.push({ kind, x: game.width, ...KINDS[kind] });
+    const width = send(game, random);
     // Always leaves time to land and jump again.
     game.gap = width + game.speed * (0.85 + random() * 0.9);
   }

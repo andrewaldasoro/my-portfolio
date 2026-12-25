@@ -4,7 +4,7 @@
  */
 
 export const COAT: Record<string, string> = {
-  k: "#22140d", // outline
+  k: "#22140d", // outline, eye and nose
   f: "#b9713a", // fawn
   s: "#94552a", // fawn in the shade
   d: "#3b2418", // mask and ears
@@ -13,11 +13,11 @@ export const COAT: Record<string, string> = {
 
 export const BODY = [
   "..............kkkkk.....",
-  "............kkffwffk....",
-  "...........kddfffwffk...",
+  "............kkffffwk....",
+  "...........kddffffwwk...",
   "...........kdddffkfwkkk.",
-  ".kk........kdddfddddwddk",
-  ".kfk.......kddffdddddddk",
+  ".kk........kdddffkdddkkk",
+  ".kfk.......kddffddddddkk",
   "..kfkkkkkkkkkkfffdddddk.",
   "..kffffffffffffffkdwwk..",
   "..kfffffffffffffffkkk...",
@@ -51,9 +51,9 @@ export const LEGS = {
 /** Lying low to pass under something. Goes with one of LOW_LEGS. */
 export const LOW_BODY = [
   "..............kkkkkk....",
-  ".kk.........kddfffwwfk..",
-  ".kfkkkkkkkkkkdddffkwkkk.",
-  "..kffffffffffdddfddddwdk",
+  ".kk.........kddffffwwk..",
+  ".kfkkkkkkkkkkdddffkfwkkk",
+  "..kffffffffffdddffkdddkk",
   "..kfffffffffffkfdddddddk",
   "..kfffffffffffffkddwwkk.",
   "..kffssssssfffwwwkkkk...",

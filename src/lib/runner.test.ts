@@ -7,6 +7,10 @@ import {
   jump,
   KINDS,
   type Kind,
+  PAIR_SPACE,
+  PAIRS_SINCE,
+  SINCE,
+  SMALL,
   score,
   step,
 } from "./runner";
@@ -146,6 +150,112 @@ describe("running", () => {
   });
 });
 
+describe("obstacles", () => {
+  const TOP_SPEED = 640;
+  /** How fast the dog runs when the game reaches a score. */
+  const speedAt = (points: number) =>
+    Math.min(Math.sqrt(320 ** 2 + 2 * 8 * 40 * points), TOP_SPEED);
+
+  /** In how many frames, one after another, a jump clears all of `kinds`. */
+  const chances = (kinds: Kind[], speed: number) => {
+    let count = 0;
+    for (let early = 0; early < 40; early++) {
+      const game = createGame(800);
+      jump(game);
+      run(game, 0.8);
+      game.speed = speed;
+      game.gap = 5000;
+      let x = DOG.x + DOG.width + (early - 5) * speed * FRAME;
+      game.obstacles = kinds.map((kind) => {
+        const obstacle = { kind, x, ...KINDS[kind] };
+        x += obstacle.width + PAIR_SPACE;
+        return obstacle;
+      });
+      jump(game);
+      while (game.phase === "running" && game.obstacles.length > 0)
+        step(game, FRAME, seeded(1));
+      if (game.phase === "running") count++;
+    }
+    return count;
+  };
+
+  const forJumping = (Object.keys(KINDS) as Kind[]).filter(
+    (kind) => KINDS[kind].y === 0,
+  );
+
+  it.each(forJumping)("leaves time to jump over a %s", (kind) => {
+    for (const speed of [speedAt(SINCE[kind]), TOP_SPEED])
+      expect(chances([kind], speed), `at ${speed}`).toBeGreaterThanOrEqual(8);
+  });
+
+  it("leaves time to jump over any two in a row", () => {
+    for (const first of SMALL)
+      for (const second of SMALL)
+        for (const speed of [speedAt(PAIRS_SINCE), TOP_SPEED])
+          expect(
+            chances([first, second], speed),
+            `${first} and ${second} at ${speed}`,
+          ).toBeGreaterThanOrEqual(8);
+  });
+
+  /** Everything that comes in a long run where the dog floats over it all. */
+  const parade = (seed: number, until: number) => {
+    const game = createGame(800);
+    const random = seeded(seed);
+    const all: { kind: Kind; at: number; x: number; right: number }[] = [];
+    let known = new Set<object>();
+    jump(game);
+    while (score(game) < until) {
+      game.height = 400;
+      game.velocity = 0;
+      step(game, FRAME, random);
+      for (const o of game.obstacles)
+        if (!known.has(o)) {
+          const x = game.distance + o.x;
+          all.push({ kind: o.kind, at: score(game), x, right: x + o.width });
+        }
+      known = new Set(game.obstacles);
+    }
+    return all;
+  };
+
+  it("brings something new until late in the run", () => {
+    const first = new Map<Kind, number>();
+    for (let seed = 1; seed <= 40; seed++)
+      for (const { kind, at } of parade(seed, 500))
+        first.set(kind, Math.min(first.get(kind) ?? Infinity, at));
+    for (const kind of Object.keys(KINDS) as Kind[]) {
+      const at = first.get(kind) ?? Infinity;
+      expect(at, kind).toBeGreaterThanOrEqual(SINCE[kind]);
+      expect(at, kind).toBeLessThan(SINCE[kind] + 60);
+    }
+    expect(SINCE.truck).toBeGreaterThanOrEqual(350);
+  });
+
+  it("puts two in a row only later", () => {
+    let pairs = 0;
+    for (let seed = 1; seed <= 40; seed++) {
+      const all = parade(seed, 500);
+      all.forEach(({ x, at }, i) => {
+        const before = all[i - 1];
+        if (!before || x - before.right > 100) return;
+        pairs++;
+        expect(at).toBeGreaterThanOrEqual(PAIRS_SINCE);
+      });
+    }
+    expect(pairs).toBeGreaterThan(20);
+  });
+
+  it("is mostly about jumping", () => {
+    const all = Array.from({ length: 40 }, (_, i) => parade(i + 1, 240)).flat();
+    const late = all.filter(({ at }) => at >= 90);
+    const jumps = late.filter(({ kind }) => KINDS[kind].y === 0);
+    const share = jumps.length / late.length;
+    expect(share).toBeGreaterThan(0.6);
+    expect(share).toBeLessThan(0.73);
+  });
+});
+
 describe("ducking", () => {
   /** A game where one obstacle comes and the player does one thing. */
   const meet = (kind: Kind, act: (game: Game, near: number) => void) => {
@@ -175,7 +285,7 @@ describe("ducking", () => {
   });
 
   it("does not help against anything on the ground", () => {
-    for (const kind of ["hydrant", "bush", "cat"] as const)
+    for (const kind of ["ball", "hydrant", "bush", "cat", "truck"] as const)
       expect(
         meet(kind, (game) => duck(game, true)),
         kind,
