@@ -20,11 +20,11 @@ const figures = numberFigures(projects);
     eras.map(({ job, projects: personal }) => (
       <section class="era">
         <h2 class="work">
-          <span aria-hidden="true">💼</span> Work
+          <span class="emoji" aria-hidden="true">💼</span> Work
         </h2>
         <article class="job clear">
           <h3>
-            <span aria-hidden="true">{job.emoji}</span>{" "}
+            <span class="emoji" aria-hidden="true">{job.emoji}</span>{" "}
             <a href={`/projects/${job.slug}/`}>{job.title}</a>
           </h3>
           <p>
@@ -45,7 +45,7 @@ const figures = numberFigures(projects);
         {personal.length > 0 && (
           <>
             <h2 class="personal">
-              <span aria-hidden="true">🚀</span> Personal projects
+              <span class="emoji" aria-hidden="true">🚀</span> Personal projects
             </h2>
             <div class="rows sheet">
               {personal.map((project) => (
@@ -56,7 +56,7 @@ const figures = numberFigures(projects);
                   </p>
                   <div>
                     <h3>
-                      <span aria-hidden="true">{project.emoji}</span>{" "}
+                      <span class="emoji" aria-hidden="true">{project.emoji}</span>{" "}
                       <a href={`/projects/${project.slug}/`}>{project.title}</a>
                     </h3>
                     <p class="summary">{project.summary}</p>
