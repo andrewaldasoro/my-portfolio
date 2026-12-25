@@ -8,7 +8,6 @@ const known = [
   "quick-snip",
   "wedding",
   "cron-toolkit",
-  "finger-chooser",
   "gocloak",
   "blinq",
   "emergency-dispatch",
@@ -55,22 +54,6 @@ if (!known.includes(slug)) throw new Error(`Draw a cover for ${slug} here`);
           {[80, 120, 160, 200, 240].map((x) => (
             <path d={`M${x} 156v20M${x - 9} 161l18 10M${x + 9} 161l-18 10`} />
           ))}
-        </g>
-      </>
-    )
-  }
-  {
-    slug === "finger-chooser" && (
-      <>
-        <circle class="thin" cx="60" cy="66" r="20" />
-        <circle class="thin" cx="262" cy="58" r="20" />
-        <circle class="thin" cx="248" cy="150" r="20" />
-        <circle class="thin" cx="78" cy="152" r="20" />
-        <circle class="fill" cx="160" cy="102" r="30" />
-        <g class="waves">
-          <circle cx="160" cy="102" r="44" />
-          <circle cx="160" cy="102" r="60" />
-          <circle cx="160" cy="102" r="76" />
         </g>
       </>
     )

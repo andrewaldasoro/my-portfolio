@@ -105,44 +105,10 @@ export const projects: readonly Project[] = [
 //  Monday through Friday"`,
   },
   {
-    slug: "finger-chooser",
-    title: "Finger Chooser",
-    group: "personal",
-    featured: true,
-    summary:
-      "Everyone puts a finger on the screen and it picks who goes first, or splits you into teams.",
-    description: [
-      "A quick, fair way for a group to decide. Everyone holds a finger on one touchscreen and each finger gets its own colored circle. Three seconds later it picks up to eight winners, or splits the group into teams.",
-      "When all the fingers lift, it resets itself for the next round.",
-    ],
-    highlights: [
-      "Tracks every finger separately with the browser's own touch events.",
-      "A single winner is revealed by the screen closing in on their finger.",
-      "The selection rules are separate from the screen, so they are fully unit tested.",
-    ],
-    stack: ["Astro", "JavaScript", "Canvas", "GSAP"],
-    links: [
-      {
-        name: "GitHub",
-        url: "https://github.com/andrewaldasoro/finger-chooser",
-      },
-    ],
-    images: [
-      {
-        file: "winners.webp",
-        alt: "Five fingers on the screen after choosing: two large circles are the winners",
-      },
-      {
-        file: "fingers.webp",
-        alt: "Five colored circles, one under each finger, while the countdown runs",
-      },
-    ],
-  },
-  {
     slug: "gocloak",
     title: "gocloak contribution",
     group: "personal",
-    featured: false,
+    featured: true,
     summary:
       "Organization support for gocloak, the open source Go client for the Keycloak login server.",
     description: [
