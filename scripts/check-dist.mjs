@@ -11,7 +11,7 @@ const required = {
   canonical: /<link rel="canonical" href="https:\/\/andrewaldasoro\.com\//,
   "og:title": /<meta property="og:title" content="[^"]+"/,
   "og:image": /<meta property="og:image" content="https:\/\/[^"]+"/,
-  h1: /<h1[^>]*>(?:\s|<[^>]*>)*[^\s<]/,
+  h1: /<h1[^>]*>(?:\s|<(?!\/h1)[^>]*>)*[^\s<]/,
 };
 
 const pages = globSync(`${dir}/**/*.html`);
