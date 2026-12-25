@@ -1,6 +1,6 @@
 // Draws the still covers of the projects from their models in src/covers/.
 // `pnpm covers` draws all of them, and `pnpm covers quick-snip` only one.
-// It also makes test-results/covers/<slug>.png, to look at the result.
+// It also makes .astro/covers/<slug>.png, to look at the result.
 import { createHash } from "node:crypto";
 import { globSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { stripTypeScriptTypes } from "node:module";
@@ -11,7 +11,7 @@ import sharp from "sharp";
 /** CSS pixels. The lines are as thin in both, so one cannot replace the other. */
 const widths = { small: 240, large: 640 };
 const folder = "src/assets/covers";
-const sheets = "test-results/covers";
+const sheets = ".astro/covers";
 /** Tells the tests which version of a model its images show. */
 const record = `${folder}/drawn.json`;
 
@@ -100,6 +100,16 @@ async function draw([code, model, widths]) {
     context.fillText(name, x + 12, y + 24);
   };
   cell(0, "at rest", "#f5ce4d", 0, rest);
+  // Rulers for the names of the parts, see ProjectArt.astro.
+  context.font = "11px system-ui";
+  for (let x = 20; x < 320; x += 20) {
+    context.fillRect(x * 2, h - 8, 1, 8);
+    context.fillText(String(x), x * 2 - 8, h - 12);
+  }
+  for (let y = 40; y < 200; y += 20) {
+    context.fillRect(0, y * 2, 8, 1);
+    context.fillText(String(y), 12, y * 2 + 4);
+  }
   cell(1, "on a dark color", "#1d2b53", 1, rest);
   cell(2, "as small as on the projects page", "#f5ce4d", 0, rest, 208);
   cell(3, "pointed at from the left", "#f3efe6", 0, turned[5]);
