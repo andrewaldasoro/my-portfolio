@@ -4,7 +4,6 @@ export const projects: readonly Project[] = [
   {
     slug: "quick-snip",
     title: "QuickSnip",
-    emoji: "📸",
     group: "personal",
     start: "2026-10",
     featured: true,
@@ -41,7 +40,6 @@ export const projects: readonly Project[] = [
   {
     slug: "wedding",
     title: "Wedding invitation",
-    emoji: "💍",
     group: "personal",
     start: "2025-08",
     featured: true,
@@ -81,7 +79,6 @@ export const projects: readonly Project[] = [
   {
     slug: "cron-toolkit",
     title: "cron-toolkit",
-    emoji: "⏰",
     group: "personal",
     start: "2021-09",
     featured: true,
@@ -113,7 +110,6 @@ export const projects: readonly Project[] = [
   {
     slug: "gocloak",
     title: "gocloak contribution",
-    emoji: "🔑",
     group: "personal",
     start: "2025-07",
     featured: true,
@@ -140,7 +136,6 @@ export const projects: readonly Project[] = [
   {
     slug: "blinq",
     title: "NetLiNQ EMS at BLiNQ Networks",
-    emoji: "📡",
     group: "professional",
     start: "2021-02",
     featured: false,
@@ -174,7 +169,6 @@ export const projects: readonly Project[] = [
   {
     slug: "emergency-dispatch",
     title: "Emergency dispatch at Thales",
-    emoji: "🚨",
     group: "professional",
     start: "2017-08",
     end: "2020-09",

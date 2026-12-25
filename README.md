@@ -55,7 +55,7 @@ pnpm dev
 | `src/scripts/`                  | What runs in the browser                                        |
 | `tests/`, `e2e/`                | Tests of the built pages, without and with a real browser       |
 
-To add a project, add it to `src/data/projects.ts`, draw its cover in `src/components/ProjectArt.astro`, and put any screenshots in `src/assets/projects/<name>/`.
+To add a project, add it to `src/data/projects.ts`, model its cover in `src/scripts/engraver.ts`, draw it with `node scripts/draw-covers.mjs`, name its parts in `src/components/ProjectArt.astro`, and put any screenshots in `src/assets/projects/<name>/`.
 
 Every push to `main` is published by [AWS Amplify](https://aws.amazon.com/amplify/), with the settings in `amplify.jsonc`.
 

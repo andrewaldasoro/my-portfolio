@@ -11,6 +11,7 @@ const visible = [
   "/format-text/",
   ...projects.map((project) => `/projects/${project.slug}/`),
 ];
+const pageOf = ({ slug }: { slug: string }) => `/projects/${slug}/`;
 const links = () =>
   [...document.querySelectorAll("a[href^='/']:not([hidden])")].map(
     (a) => a.getAttribute("href") ?? "",
@@ -68,7 +69,7 @@ describe("projects", () => {
       const cards = [...document.querySelectorAll("article")];
       expect(cards.length).toBeGreaterThanOrEqual(4);
       for (const card of cards) {
-        expect(card.querySelector(".cover svg"), text(card)).not.toBeNull();
+        expect(card.querySelector("[data-cover]"), text(card)).not.toBeNull();
         expect(card.querySelector("img, pre"), text(card)).toBeNull();
       }
     },
@@ -79,8 +80,6 @@ describe("projects", () => {
     (slug, project) => {
       open(`/projects/${slug}/`);
       expect(spoken($("h1"))).toBe(project.title);
-      expect(text($("h1"))).toContain(project.emoji);
-      expect(document.title).not.toContain(project.emoji);
       const figure = numberFigures(projects).get(slug);
       expect(text($(".figure"))).toBe(`Fig. ${figure}`);
       expect($(".dates time").getAttribute("datetime")).toBe(project.start);
@@ -99,6 +98,16 @@ describe("projects", () => {
       );
     },
   );
+});
+
+it("leaves emojis out of the projects, beside engraved covers", () => {
+  for (const path of ["/projects/", ...projects.map(pageOf)]) {
+    open(path);
+    expect(text($("main")), path).not.toMatch(/\p{Extended_Pictographic}/u);
+  }
+  open("/");
+  for (const cell of document.querySelectorAll("article"))
+    expect(text(cell)).not.toMatch(/\p{Extended_Pictographic}/u);
 });
 
 it("introduces Andrew and his projects in the timeline's order", () => {
@@ -166,13 +175,11 @@ describe("drawings", () => {
     ["emergency-dispatch", ["responder", "incident"]],
   ])("of %s has its parts named", (slug, labels) => {
     open(`/projects/${slug}/`);
-    const svg = $(".cover svg");
-    expect(svg.getAttribute("aria-hidden")).toBe("true");
-    expect([...svg.querySelectorAll("text")].map((t) => text(t))).toEqual(
+    const art = $(`[data-cover="${slug}"]`);
+    expect(art.getAttribute("aria-hidden")).toBe("true");
+    expect([...art.querySelectorAll("text")].map((t) => text(t))).toEqual(
       labels,
     );
-    // Drawings share pages, so a repeated id would mix up their hatching.
-    expect(svg.querySelector("pattern")?.id).toBe(`hatch-${slug}`);
   });
 });
 
