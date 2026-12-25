@@ -222,9 +222,9 @@ describe("the game", () => {
 
 describe("the sky of the game", () => {
   const DAY = "#8fd0f0";
-  const start = async () => {
+  const start = async (own = "#1d2b53") => {
     vi.useFakeTimers();
-    localStorage.setItem("background-color", "#1d2b53");
+    if (own) localStorage.setItem("background-color", own);
     open("/lucas/");
     await import("../src/scripts/colors");
     document.dispatchEvent(new Event("prerenderingchange"));
@@ -275,14 +275,53 @@ describe("the sky of the game", () => {
     expect(localStorage.getItem("background-color")).not.toBe("#1d2b53");
   });
 
-  it("shows the own color again when coming back to the page", async () => {
-    await start();
-    press(" ");
-    finish();
+  const comeBack = () => {
     const back = new Event("pageshow");
     Object.assign(back, { persisted: true });
     window.dispatchEvent(back);
+  };
+
+  it.each(["#1d2b53", ""])(
+    "shows the own color (%s) again when coming back to the page",
+    async (own) => {
+      await start(own);
+      const before = color();
+      press(" ");
+      finish();
+      expect(color()).toBe(DAY);
+      comeBack();
+      expect(color()).toBe(before);
+    },
+  );
+
+  it("goes back to the sky when the page returns in the middle of a run", async () => {
+    await start();
+    press(" ");
+    vi.advanceTimersByTime(1_800);
+    comeBack();
+    vi.advanceTimersByTime(100);
+    expect(phase()).toBe("running");
+    expect(color()).toBe(DAY);
+  });
+
+  it("saves a chosen color that looks just like the sky", async () => {
+    await start();
+    press(" ");
+    finish();
+    button("Sky").click();
+    expect(localStorage.getItem("background-color")).toBe(DAY);
+    expect(button("Sky").ariaPressed).toBe("true");
+    button("Undo").click();
     expect(color()).toBe("#1d2b53");
+  });
+
+  it("undoes the sky after a run", async () => {
+    await start("#123456");
+    press(" ");
+    finish();
+    button("Undo").click();
+    expect(color()).toBe("#123456");
+    expect(button("Undo").disabled).toBe(true);
   });
 });
 

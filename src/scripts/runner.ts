@@ -46,9 +46,8 @@ if (
   let last = 0;
   let endedAt = 0;
   let best = readBest();
-  /** The color of the page when this run began, and the one painted last. */
+  /** The color of the page when this run began. */
   let before = "";
-  let painted = "";
   /** The score to beat in this run. */
   let target = best;
   bestText.textContent = String(best);
@@ -63,8 +62,7 @@ if (
   /** Asks for the page in the color of the sky. The visitor's stays saved. */
   const paintSky = () => {
     const color = blend(before, skyAt(time()).color, morning());
-    if (color === painted) return;
-    painted = color;
+    if (color === pageColor("--background-color")) return;
     document.dispatchEvent(new CustomEvent("sky", { detail: color }));
   };
 
@@ -191,7 +189,6 @@ if (
     jump(game);
     if (!starting) return;
     before = pageColor("--background-color");
-    painted = "";
     root.classList.add("sky");
     show("Jump over things, duck under birds", "");
     last = performance.now();

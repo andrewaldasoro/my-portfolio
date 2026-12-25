@@ -82,7 +82,7 @@ function spread(color: string, source: Element) {
 
 function choose(color: string, source?: Element) {
   // The game may have left its sky on the page: any color can replace it.
-  if (color === readColor()) return;
+  if (color === current && color === readColor()) return;
   if (color !== current) history.push(current);
   change(color, source);
 }
@@ -96,7 +96,8 @@ const surprise = document.querySelector<HTMLElement>("#surprise");
 surprise?.addEventListener("click", () => choose(randomColor(), surprise));
 
 undo?.addEventListener("click", () => {
-  const color = history.pop();
+  // After a run of Lucas, the first thing to undo is his sky.
+  const color = readColor() === current ? history.pop() : current;
   if (color) change(color, undo);
   // A disabled button loses the focus: hand it to the closest one.
   if (undo.disabled) surprise?.focus({ preventScroll: true });
@@ -116,6 +117,7 @@ own?.addEventListener("change", () => {
 /** Catches up with a color chosen on another page while this one waited. */
 function refresh() {
   if ("fixedTheme" in root.dataset) return;
+  paint(current); // For when nothing is saved.
   applySavedTheme();
   current = readColor();
   mark();
@@ -123,9 +125,10 @@ function refresh() {
 }
 
 // Painted, but neither chosen nor saved.
-document.addEventListener("sky", (event) =>
-  paint((event as CustomEvent<string>).detail),
-);
+document.addEventListener("sky", (event) => {
+  paint((event as CustomEvent<string>).detail);
+  if (undo) undo.disabled = false;
+});
 document.addEventListener("prerenderingchange", refresh);
 window.addEventListener("pageshow", (event) => {
   if (event.persisted) refresh();
