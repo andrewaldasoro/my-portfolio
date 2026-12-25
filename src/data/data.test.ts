@@ -1,7 +1,9 @@
-import { existsSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, globSync, readFileSync } from "node:fs";
+import { basename } from "node:path";
 import { describe, expect, it } from "vitest";
+import drawn from "../assets/covers/drawn.json";
 import { numberFigures } from "../lib/timeline";
-import { scenes } from "../scripts/engraver";
 import { profile } from "./profile";
 import { projects } from "./projects";
 
@@ -27,15 +29,23 @@ describe("projects", () => {
       expect(p.start, p.slug).toMatch(/^20\d\d-(0[1-9]|1[0-2])$/);
   });
 
-  it("have an engraved cover each, in both sizes", () => {
-    expect(Object.keys(scenes).sort()).toEqual(
-      projects.map((p) => p.slug).sort(),
+  it("have an engraved cover each, drawn after its last change", () => {
+    const models = globSync("src/covers/*.glsl").map((f) =>
+      basename(f, ".glsl"),
     );
-    for (const p of projects)
+    expect(models.sort()).toEqual(projects.map((p) => p.slug).sort());
+    for (const slug of models) {
+      const help = `run: pnpm covers ${slug}`;
+      const model = readFileSync(`src/covers/${slug}.glsl`);
+      const version = createHash("sha256").update(model).digest("hex");
+      expect(version.slice(0, 12), help).toBe(
+        (drawn as Record<string, string>)[slug],
+      );
       for (const size of ["small", "large"])
-        expect(existsSync(`src/assets/covers/${p.slug}-${size}.webp`)).toBe(
+        expect(existsSync(`src/assets/covers/${slug}-${size}.webp`), help).toBe(
           true,
         );
+    }
   });
 
   it("have summaries that fit a card", () => {

@@ -13,14 +13,16 @@ interface Label {
   leader: string;
 }
 
-/** One entry per drawing. The words come from the text of each project. */
+/**
+ * What is worth naming in a drawing of 320 by 200, if anything. The words come
+ * from the text of each project.
+ */
 const parts: Record<string, Label[]> = {
   "quick-snip": [
     { text: "frozen screen", x: 299, y: 36, leader: "M248 34h48" },
     { text: "selection", x: 299, y: 87, leader: "M232 85h64" },
     { text: "annotation", x: 299, y: 118, leader: "M196 116h100" },
   ],
-  wedding: [],
   gocloak: [
     { text: "organization", x: 299, y: 150, leader: "M240 148h56" },
     { text: "members", x: 299, y: 112, leader: "M224 110h72" },
@@ -42,13 +44,12 @@ const images = import.meta.glob<{ default: ImageMetadata }>(
 );
 const image = (size: string) => {
   const file = images[`../assets/covers/${slug}-${size}.webp`];
-  if (!file) throw new Error(`Run scripts/draw-covers.mjs to draw ${slug}`);
+  if (!file) throw new Error(`Run "pnpm covers ${slug}" to draw its cover`);
   return `url(${file.default.src})`;
 };
 
 const { slug, labels = false } = Astro.props;
-const names = parts[slug];
-if (!names) throw new Error(`Name the parts of ${slug} here, or none`);
+const names = parts[slug] ?? [];
 ---
 
 <div

@@ -1,5 +1,12 @@
 import { createEngraver, type View } from "./engraver";
 
+/** Loaded when a project is first pointed at, so more projects cost nothing. */
+const files = import.meta.glob<string>("../covers/*.glsl", {
+  eager: true,
+  query: "?url",
+  import: "default",
+});
+
 /** As solid as the still covers, see ProjectArt.astro. */
 const PAPER = 0.22;
 /** How long a frame may take, on average, before the covers stay still. */
@@ -7,6 +14,7 @@ const SLOW_MS = 40;
 const FRAMES_TO_JUDGE = 20;
 
 interface Cover extends View {
+  file: string | undefined;
   art: HTMLElement;
   canvas: HTMLCanvasElement | null;
   /** Where it is turning to. */
@@ -67,8 +75,8 @@ function draw(cover: Cover, sharp: boolean) {
 
 /** Returns whether it needs another frame. */
 function turn(cover: Cover, seconds: number): boolean {
-  if (cover.settled || !engraver) return false;
-  const ready = engraver.ready(cover.slug);
+  if (cover.settled || !cover.model || !engraver) return false;
+  const ready = engraver.ready(cover.model);
   if (ready === undefined) return true;
   if (!ready) {
     giveUp();
@@ -112,6 +120,22 @@ function wake(cover: Cover, to: Cover["to"]) {
   if (!engraver) return;
   cover.to = to;
   cover.settled = false;
+  if (cover.model) start();
+  else load(cover);
+}
+
+/** Without its model, the cover stays an image. */
+async function load(cover: Cover) {
+  const { file } = cover;
+  if (!file) return;
+  cover.file = undefined; // Once.
+  const response = await fetch(file).catch(() => null);
+  if (!response?.ok) return;
+  cover.model = await response.text();
+  start();
+}
+
+function start() {
   if (frame) return;
   last = performance.now();
   frames = spent = 0;
@@ -120,7 +144,8 @@ function wake(cover: Cover, to: Cover["to"]) {
 
 for (const art of document.querySelectorAll<HTMLElement>("[data-cover]")) {
   const cover: Cover = {
-    slug: art.dataset.cover ?? "",
+    model: "",
+    file: files[`../covers/${art.dataset.cover}.glsl`],
     art,
     canvas: null,
     yaw: 0,
