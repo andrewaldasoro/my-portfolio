@@ -16,9 +16,9 @@ The site is public and tells recruiters only what is true. Ask Andrew for what y
 
 1. **Data.** Add the entry to `src/data/projects.ts`; `types.ts` explains each field. The summary is at most 140 characters. No emojis. A personal project must start during a job. The home page shows exactly four: `featured: true` on a new one means `false` on another, which is Andrew's choice.
 2. **Screenshots**, if any: `src/assets/projects/<slug>/`, listed in `images`. Without real people, customers or private details.
-3. **Cover.** Write `src/covers/<slug>.glsl` (see below), then run `pnpm covers <slug>` and open `test-results/covers/<slug>.png`. Repeat until it is good.
-4. **Names of parts**, optional: up to three in `parts` of `src/components/ProjectArt.astro`, in words that the project's text uses. Positions are on a drawing of 320 by 200, and the names stand at its right, from x 299. Look at them on the project's page, in a window at least 1200 pixels wide.
-5. **Tests.** `pnpm verify` fails where tests list the projects on purpose: the figures in `src/data/data.test.ts` (a new project renumbers the older ones), and the home page, timeline and names of parts in `tests/pages.test.ts`. Update those lists. Any other failure is a mistake to fix.
+3. **Cover.** Write `src/covers/<slug>.glsl` (see below), then run `pnpm covers <slug>` and look at `.astro/covers/<slug>.png`: at rest, on a dark color, small, and pointed at from three places. Repeat until all six are good. The command opens a Chrome window for a moment.
+4. **Names of parts**, optional: up to three in `parts` of `src/components/ProjectArt.astro`, in words that the project's text uses. The drawing measures 320 by 200, as on the rulers of the first picture of the sheet. `leader` is the line, an SVG path from the part to the right: `M242 39h54` starts at 242, 39 and is 54 long. The text starts 3 after its end and 2 below it. End every leader at the same x, past the object. Only parts that a straight line reaches from the right can be named. To look, run `pnpm build && pnpm astro preview --port 4330 --ignore-lock` in the background and take a picture of `/projects/<slug>/` with Playwright, 1200 pixels wide. Stop the preview after.
+5. **Tests.** `pnpm verify` fails where tests list the projects on purpose: the figures in `src/data/data.test.ts` (a new project renumbers the older ones), and the home page, timeline and names of parts in `tests/pages.test.ts`. Update those lists, and the addresses that links may have in `data.test.ts` if the project brings a new one. `pnpm lint --write` fixes the format. Any other failure is a mistake to fix.
 6. **Browser.** Run `pnpm verify --browser` once, before a push.
 7. **Approval.** Show Andrew the sheet from step 3 and the texts. He approves new images and employer text before they are pushed.
 
@@ -32,7 +32,7 @@ The site is public and tells recruiters only what is true. Ask Andrew for what y
 
 ## The model
 
-`map` returns the distance from `p` to the object, and its material. x goes right, y up, z toward the visitor. The object is about 3 units tall.
+`map` returns the distance from `p` to the object, and its material. x goes right, y up, z toward the visitor. The object is about 3 units tall, and 1.6 times `SIZE` fits on each side. The mouse turns it up to 0.75 to each side and 0.22 up or down, so choose a `YAW` that never shows a flat object from its edge.
 
 ```glsl
 // A letter that comes out of its box.
@@ -57,21 +57,22 @@ vec2 map(vec3 p) {
 }
 ```
 
-| Available                                       | What it is                                                                           |
-| ----------------------------------------------- | ------------------------------------------------------------------------------------ |
-| `H`                                             | 0 at rest, 1 when pointed at, and between them on the way                            |
-| `T`                                             | seconds it has been pointed at                                                       |
-| `add(r, distance, material)`                    | joins a part: 0 is paper, 1 is ink, 2 is shaded                                      |
-| `box(p, halfSize, rounding)`                    | a box                                                                                |
-| `stick(p, from, to, radius)`                    | a line with round ends                                                               |
-| `extrude(flat, z, halfDepth, rounding)`         | gives depth to a flat shape: `extrude(length(p.xz) - 0.4, p.y, 0.1, 0.02)` is a disc |
-| `rect(p.xy, halfSize, rounding)`, `heart(p.xy)` | flat shapes                                                                          |
-| `length(p) - radius`                            | a ball                                                                               |
-| `p.xz *= rot(angle)`                            | turns what comes after it                                                            |
+| Available                                       | What it is                                                                                     |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `H`                                             | 0 at rest, 1 when pointed at, and between them on the way                                      |
+| `T`                                             | seconds it has been pointed at                                                                 |
+| `add(r, distance, material)`                    | joins a part: 0 is paper, 1 is ink, 2 is shaded                                                |
+| `box(p, halfSize, rounding)`                    | a box                                                                                          |
+| `stick(p, from, to, radius)`                    | a line with round ends                                                                         |
+| `extrude(outline, z, halfDepth, rounding)`      | gives depth to a flat shape: `extrude(length(p.xz) - 0.4, p.y, 0.1, 0.02)` is a disc           |
+| `rect(p.xy, halfSize, rounding)`, `heart(p.xy)` | flat shapes                                                                                    |
+| `length(p) - radius`                            | a ball                                                                                         |
+| `p.xz *= rot(angle)`                            | turns what comes after it: with `xz` its front goes to the right, with `xy` it turns clockwise |
 
 - **Multiply by `H` what moves with `T`**, so the still image and the first moving frame are the same.
 - **Repeat with symmetry**, not with more parts: `p.x = abs(p.x)` draws both sides. `cron-toolkit.glsl` repeats five asterisks, and `blinq.glsl` the four legs of a tower.
 - **Holes, dents or missing pieces in the drawing** come from a distance that is too long, after scaling or bending. Multiply it by 0.7.
+- **Edges drawn as dashes**: the rounding is too big for a thin part. Use 0.005.
 - **"Cut at the top"**: raise `SIZE`, or move `CENTER` toward that side. A cut at rest fails; one while it turns is a warning, but fix it too.
 - `pnpm covers` reports GLSL mistakes with their line in your file.
 - After a change to `src/scripts/engraver.ts`, run `pnpm covers` without a name: it affects every cover.
