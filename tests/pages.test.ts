@@ -109,6 +109,40 @@ it("introduces Andrew and his projects in the timeline's order", () => {
   ]);
 });
 
+it("tells the projects as a timeline, beside the job of their time", () => {
+  open("/projects/");
+  const eras = [...document.querySelectorAll(".era")].map((era) =>
+    [...era.querySelectorAll("article")].map((entry) => [
+      spoken(find(entry, "h3")),
+      text(find(entry, ".dates")),
+      text(find(entry, ".figure")),
+    ]),
+  );
+  expect(eras).toEqual([
+    [
+      ["NetLiNQ EMS at BLiNQ Networks", "February 2021 to now", "Fig. 5"],
+      ["QuickSnip", "October 2026", "Fig. 1"],
+      ["Wedding invitation", "August 2025", "Fig. 2"],
+      ["gocloak contribution", "July 2025", "Fig. 3"],
+      ["cron-toolkit", "September 2021", "Fig. 4"],
+    ],
+    [
+      [
+        "Emergency dispatch at Thales",
+        "August 2017 to September 2020",
+        "Fig. 6",
+      ],
+    ],
+  ]);
+  // Nobody should take a personal project for work done for an employer.
+  const headings = [...document.querySelectorAll(".era h2")];
+  expect(headings.map((h) => spoken(h))).toEqual([
+    "Work",
+    "Personal projects",
+    "Work",
+  ]);
+});
+
 describe("drawings", () => {
   it.each([
     ["quick-snip", ["frozen screen", "selection", "annotation"]],
