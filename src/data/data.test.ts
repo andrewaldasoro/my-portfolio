@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { numberFigures } from "../lib/timeline";
 import { profile } from "./profile";
 import { projects } from "./projects";
 
@@ -10,6 +11,25 @@ describe("projects", () => {
     const slugs = projects.map((p) => p.slug);
     expect(new Set(slugs).size).toBe(slugs.length);
     for (const slug of slugs) expect(slug).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+  });
+
+  it("tell when they started, and which figure they are", () => {
+    expect([...numberFigures(projects)]).toEqual([
+      ["quick-snip", 1],
+      ["wedding", 2],
+      ["gocloak", 3],
+      ["cron-toolkit", 4],
+      ["blinq", 5],
+      ["emergency-dispatch", 6],
+    ]);
+    for (const p of projects)
+      expect(p.start, p.slug).toMatch(/^20\d\d-(0[1-9]|1[0-2])$/);
+  });
+
+  it("have an emoji each", () => {
+    expect(new Set(projects.map((p) => p.emoji)).size).toBe(projects.length);
+    for (const p of projects)
+      expect(p.emoji, p.slug).toMatch(/^\p{Extended_Pictographic}/u);
   });
 
   it("have summaries that fit a card", () => {
