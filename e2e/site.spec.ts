@@ -155,3 +155,17 @@ test("a project turns under the mouse, unless motion is unwelcome", async ({
   const before = await drawing();
   await expect.poll(drawing).not.toBe(before);
 });
+
+test("the names of the parts come back after a project turned", async ({
+  page,
+}) => {
+  await page.goto("/projects/cron-toolkit/");
+  const cover = page.locator('[data-cover="cron-toolkit"]');
+  const names = cover.locator("svg");
+  await expect(names).toHaveCSS("opacity", "1");
+  await cover.hover();
+  await expect(names).toHaveCSS("opacity", "0");
+  await page.getByRole("heading", { level: 1 }).hover();
+  await expect(names).toHaveCSS("opacity", "1");
+  await expect(cover.locator("canvas")).toHaveCount(0);
+});

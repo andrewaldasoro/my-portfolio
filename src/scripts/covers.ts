@@ -46,7 +46,7 @@ function giveUp() {
   for (const cover of covers) rest(cover);
 }
 
-function draw(cover: Cover, sharp: boolean) {
+function draw(cover: Cover) {
   const { clientWidth: width, clientHeight: height } = cover.art;
   if (!engraver || !width) return;
   const ratio = Math.min(devicePixelRatio, 2);
@@ -56,19 +56,13 @@ function draw(cover: Cover, sharp: boolean) {
       .trim() === "#ffffff"
       ? 1
       : 0;
-  const result = engraver.draw(
-    cover,
-    { width, height, ratio: sharp ? ratio * 1.5 : ratio },
-    ink,
-    PAPER,
-  );
+  const result = engraver.draw(cover, { width, height, ratio }, ink, PAPER);
   cover.canvas ??= cover.art.appendChild(document.createElement("canvas"));
   const { canvas } = cover;
   canvas.width = Math.round(width * ratio);
   canvas.height = Math.round(height * ratio);
   const context = canvas.getContext("2d");
   if (!context) return;
-  context.imageSmoothingQuality = "high";
   context.drawImage(result, 0, 0, canvas.width, canvas.height);
   cover.art.classList.add("live");
 }
@@ -87,15 +81,20 @@ function turn(cover: Cover, seconds: number): boolean {
   cover.yaw += (to.yaw - cover.yaw) * step;
   cover.pitch += (to.pitch - cover.pitch) * step;
   cover.hover += (to.hover - cover.hover) * step;
-  if (to.hover) cover.time += seconds;
+  // Everything goes back to where it was, such as the hands of a clock.
+  cover.time += to.hover ? seconds : -cover.time * step;
   const left =
     Math.abs(to.yaw - cover.yaw) +
     Math.abs(to.pitch - cover.pitch) +
-    Math.abs(to.hover - cover.hover);
-  cover.settled = !to.hover && left < 0.004;
-  draw(cover, cover.settled);
+    Math.abs(to.hover - cover.hover) +
+    cover.time;
+  if (!to.hover && left < 0.004) {
+    rest(cover);
+    return false;
+  }
+  draw(cover);
   frames++;
-  return !cover.settled;
+  return true;
 }
 
 function loop(now: number) {
@@ -161,7 +160,7 @@ for (const art of document.querySelectorAll<HTMLElement>("[data-cover]")) {
   const area = art.closest<HTMLElement>("[data-turns]") ?? art;
   area.addEventListener("pointermove", (event) => {
     if (event.pointerType !== "mouse") return;
-    const box = art.getBoundingClientRect();
+    const box = area.getBoundingClientRect();
     const x = between(((event.clientX - box.left) / box.width) * 2 - 1);
     const y = between(((event.clientY - box.top) / box.height) * 2 - 1);
     wake(cover, { yaw: -0.75 * x, pitch: 0.22 * y, hover: 1 });
@@ -174,12 +173,4 @@ for (const art of document.querySelectorAll<HTMLElement>("[data-cover]")) {
     area.addEventListener(end, () => {
       if (!cover.settled) wake(cover, { yaw: 0, pitch: 0, hover: 0 });
     });
-  new ResizeObserver(() => {
-    if (cover.settled) rest(cover);
-  }).observe(art);
 }
-
-document.addEventListener("themechange", () => {
-  for (const cover of covers)
-    if (cover.canvas && cover.settled) draw(cover, true);
-});
