@@ -12,6 +12,8 @@
 }
 
 html {
+  /* Sections as wide as the window go under a scrollbar that takes room. */
+  overflow-x: clip;
   background: var(--background-color);
   color: var(--color);
   font-family: system-ui, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;

@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { profile } from "../src/data/profile";
 import { projects } from "../src/data/projects";
-import { $, isBuilt, open, text } from "./built-page";
+import { $, isBuilt, open, spoken, text } from "./built-page";
 
 const visible = [
   "/",
@@ -14,6 +14,12 @@ const links = () =>
   [...document.querySelectorAll("a[href^='/']:not([hidden])")].map(
     (a) => a.getAttribute("href") ?? "",
   );
+
+const find = (parent: Element, selector: string): Element => {
+  const found = parent.querySelector(selector);
+  if (!found) throw new Error(`Nothing matches ${selector}`);
+  return found;
+};
 
 describe("navigation", () => {
   it("reaches every page by clicking, except the hidden one", () => {
@@ -86,6 +92,21 @@ describe("projects", () => {
       );
     },
   );
+});
+
+it("introduces Andrew and his projects in the timeline's order", () => {
+  open("/");
+  expect(spoken($("h1"))).toBe("Andrew Aldasoro");
+  const cells = [...document.querySelectorAll("article")].map((cell) => [
+    spoken(find(cell, "h3")),
+    text(find(cell, ".figure")),
+  ]);
+  expect(cells).toEqual([
+    ["QuickSnip", "Fig. 1"],
+    ["Wedding invitation", "Fig. 2"],
+    ["gocloak contribution", "Fig. 3"],
+    ["cron-toolkit", "Fig. 4"],
+  ]);
 });
 
 describe("drawings", () => {

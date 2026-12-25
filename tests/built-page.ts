@@ -31,13 +31,17 @@ export const $ = <T extends Element = HTMLElement>(selector: string): T => {
 export const text = (element: Element) =>
   (element.textContent ?? "").replace(/\s+/g, " ").trim();
 
+/** The text without what screen readers skip, such as emojis. */
+export function spoken(element: Element): string {
+  const copy = element.cloneNode(true) as Element;
+  for (const hidden of copy.querySelectorAll("[aria-hidden=true]"))
+    hidden.remove();
+  return text(copy);
+}
+
 export function button(name: string): HTMLButtonElement {
-  const label = (element: Element) => {
-    const copy = element.cloneNode(true) as Element;
-    for (const hidden of copy.querySelectorAll("[aria-hidden=true]"))
-      hidden.remove();
-    return element.getAttribute("aria-label") ?? text(copy);
-  };
+  const label = (element: Element) =>
+    element.getAttribute("aria-label") ?? spoken(element);
   const found = [...document.querySelectorAll("button")].find(
     (b) => label(b) === name,
   );
