@@ -4,22 +4,19 @@ import ProjectArt from "./ProjectArt.astro";
 
 interface Props {
   project: Project;
+  /** Names the parts of the drawing, where there is room for it. */
+  labels?: boolean;
 }
 
-const { project } = Astro.props;
+const { project, labels = false } = Astro.props;
 ---
 
 <div class="cover" style={`view-transition-name:project-${project.slug}`}>
-  <ProjectArt slug={project.slug} />
+  <ProjectArt slug={project.slug} labels={labels} />
 </div>
 
 <style>
   .cover {
-    aspect-ratio: 16 / 10;
-    overflow: hidden;
-    border: 2px solid var(--color);
-    border-radius: 0.75rem;
-    background: var(--color);
-    color: var(--background-color);
+    container-type: inline-size;
   }
 </style>
