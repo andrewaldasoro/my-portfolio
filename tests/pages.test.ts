@@ -105,6 +105,29 @@ describe("social links", () => {
   });
 });
 
+describe("title block", () => {
+  it.each([
+    ["/", "Home", 0],
+    ["/projects/", "Projects", 5],
+    ["/projects/quick-snip/", "QuickSnip", 5],
+    ["/format-text/", "Format text", 5],
+    ["/404/", "Not found", 0],
+    ["/offline/", "No connection", 0],
+  ])("signs %s as %s", (path, sheet, links) => {
+    open(path);
+    const block = $("footer.title-block");
+    const values = [...block.querySelectorAll("dd")].map((dd) => text(dd));
+    expect(values.slice(0, 2)).toEqual([profile.name, sheet]);
+    expect(values[2]).toMatch(/^[A-Z][a-z]+ 20\d\d$/);
+    expect(block.querySelectorAll("a[rel~='me']")).toHaveLength(links);
+  });
+
+  it("leaves the last word to Lucas", () => {
+    open("/lucas/");
+    expect(document.querySelector("footer")).toBeNull();
+  });
+});
+
 it("tells search engines to skip the hidden and error pages", () => {
   for (const path of ["/404/", "/offline/", "/lucas/"]) {
     open(path);

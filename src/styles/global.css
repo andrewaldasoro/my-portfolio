@@ -67,8 +67,8 @@ textarea {
 }
 
 button {
-  border: 2px solid currentColor;
-  border-radius: 0.5rem;
+  border: 1px solid currentColor;
+  border-radius: 0;
   background: var(--background-color);
   padding: 0.4rem 1rem;
 }
@@ -105,6 +105,41 @@ p {
   transition:
     background-color 0.5s,
     box-shadow 0.5s;
+}
+
+/* A framed area, plain like the paper so the letters stay out. */
+.sheet {
+  background: var(--background-color);
+}
+
+/* A link or a button drawn as a box. */
+.boxed {
+  display: block;
+  border: 1px solid var(--color);
+  background: var(--background-color);
+  padding: 0.55rem 1.1rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+
+.boxed.main {
+  background: var(--color);
+  color: var(--background-color);
+}
+
+@media (hover: hover) {
+  .boxed:hover {
+    background: var(--color);
+    color: var(--background-color);
+  }
+
+  .boxed.main:hover {
+    background: var(--background-color);
+    color: var(--color);
+  }
 }
 
 .grid {
@@ -180,6 +215,10 @@ p {
 .spreading .clear {
   background: none;
   box-shadow: none;
+}
+
+.spreading :is(.sheet, .boxed:not(.main, :hover)) {
+  background: none;
 }
 
 /* Their own fades would trail behind the color they inherit. */

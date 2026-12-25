@@ -55,6 +55,16 @@ test("colors change as fast as someone clicks, and stay", async ({ page }) => {
   expect(await background(page)).toBe("#1d2b53");
 });
 
+test("framed areas let a new color through", async ({ page }) => {
+  await page.goto("/");
+  const block = page.locator(".title-block");
+  await expect(block).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await page.evaluate(() => {
+    document.documentElement.classList.add("spreading");
+  });
+  await expect(block).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+});
+
 test("the cursor follows the mouse and gives way to the palette", async ({
   page,
 }) => {

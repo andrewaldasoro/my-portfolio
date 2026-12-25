@@ -1,5 +1,6 @@
 ---
 import SiteHeader from "../components/SiteHeader.astro";
+import TitleBlock from "../components/TitleBlock.astro";
 import { profile } from "../data/profile";
 import { readableText } from "../lib/color";
 import { applySavedTheme } from "../lib/theme-init";
@@ -14,6 +15,10 @@ interface Props {
   background?: string;
   /** Keeps the page out of search results. */
   noindex?: boolean;
+  /** Name of the page in the title block. Without it there is no block. */
+  sheet?: string;
+  /** The page shows the social links itself. */
+  socialsOnPage?: boolean;
 }
 
 const {
@@ -22,6 +27,8 @@ const {
   image = "/og.png",
   background,
   noindex = false,
+  sheet,
+  socialsOnPage = false,
 } = Astro.props;
 const url = new URL(Astro.url.pathname, Astro.site).href;
 const imageUrl = new URL(image, Astro.site).href;
@@ -65,5 +72,6 @@ const speculationRules = JSON.stringify({
     <main>
       <slot />
     </main>
+    {sheet && <TitleBlock sheet={sheet} links={!socialsOnPage} />}
   </body>
 </html>

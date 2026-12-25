@@ -37,6 +37,7 @@ const preview =
   title={`${project.title} | ${profile.name}`}
   description={project.summary}
   image={preview?.src}
+  sheet={project.title}
 >
   <article>
     <h1>{project.title}</h1>
@@ -44,9 +45,9 @@ const preview =
     {
       project.links.length > 0 && (
         <ul class="links" aria-label="Links">
-          {project.links.map((link) => (
+          {project.links.map((link, i) => (
             <li>
-              <a href={link.url} rel="noopener">
+              <a class:list={["boxed", { main: i === 0 }]} href={link.url} rel="noopener">
                 {link.name}
               </a>
             </li>
@@ -120,22 +121,6 @@ const preview =
     gap: 0.75rem;
   }
 
-  .links a {
-    display: block;
-    border: 2px solid var(--color);
-    border-radius: 0.5rem;
-    background: var(--color);
-    color: var(--background-color);
-    padding: 0.5rem 1.25rem;
-    font-weight: 600;
-    text-decoration: none;
-  }
-
-  .links a:hover {
-    background: var(--background-color);
-    color: var(--color);
-  }
-
   /* The drawing introduces the page without filling the screen. */
   article > :global(.cover) {
     aspect-ratio: 16 / 9;
@@ -146,7 +131,6 @@ const preview =
   pre {
     max-width: 100%;
     overflow-x: auto;
-    border-radius: 0.75rem;
     background: var(--color);
     color: var(--background-color);
     padding: clamp(1rem, 4vw, 2rem);
@@ -212,7 +196,6 @@ const preview =
     height: auto;
     /* Two landscape screenshots fit side by side. */
     max-height: 21.5rem;
-    border: 2px solid var(--color);
-    border-radius: 0.75rem;
+    border: 1px solid var(--color);
   }
 </style>

@@ -8,7 +8,12 @@ import Base from "../layouts/Base.astro";
 const featured = projects.filter((project) => project.featured);
 ---
 
-<Base title={`${profile.name}, full-stack developer`} description={profile.intro}>
+<Base
+  title={`${profile.name}, full-stack developer`}
+  description={profile.intro}
+  sheet="Home"
+  socialsOnPage
+>
   <section class="hero">
     <div class="name">
       <p class="hello clear"><span aria-hidden="true">👋</span> Hi, I'm</p>
