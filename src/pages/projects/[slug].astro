@@ -1,11 +1,13 @@
 ---
 import { getImage, Picture } from "astro:assets";
 import ProjectCover from "../../components/ProjectCover.astro";
+import ProjectDates from "../../components/ProjectDates.astro";
 import { profile } from "../../data/profile";
 import { projects } from "../../data/projects";
 import type { Project } from "../../data/types";
 import Base from "../../layouts/Base.astro";
 import { projectImages } from "../../lib/images";
+import { numberFigures } from "../../lib/timeline";
 
 export function getStaticPaths() {
   return projects.map((project) => ({
@@ -19,6 +21,7 @@ interface Props {
 }
 
 const { project } = Astro.props;
+const figure = numberFigures(projects).get(project.slug);
 const images = projectImages(project);
 const [cover] = images;
 const preview =
@@ -40,7 +43,7 @@ const preview =
   sheet={project.title}
 >
   <article>
-    <h1>{project.title}</h1>
+    <h1><span aria-hidden="true">{project.emoji}</span> {project.title}</h1>
     <p class="clear lead">{project.summary}</p>
     {
       project.links.length > 0 && (
@@ -55,14 +58,24 @@ const preview =
         </ul>
       )
     }
-    <ProjectCover project={project} labels />
+    <div class="drawing">
+      <p class="clear">
+        <span class="figure">Fig. {figure}</span>
+        <ProjectDates project={project} />
+      </p>
+      <div class="frame sheet">
+        <ProjectCover project={project} labels />
+      </div>
+    </div>
     <div class="body">
       <div class="clear text">
         {project.description.map((text) => <p>{text}</p>)}
         {
           project.highlights.length > 0 && (
             <>
-              <h2>What was interesting</h2>
+              <h2>
+                <span aria-hidden="true">💡</span> What was interesting
+              </h2>
               <ul class="highlights">
                 {project.highlights.map((text) => (
                   <li>{text}</li>
@@ -73,7 +86,7 @@ const preview =
         }
       </div>
       <div class="clear stack">
-        <h2>Built with</h2>
+        <h2><span aria-hidden="true">🧰</span> Built with</h2>
         <ul>
           {project.stack.map((name) => <li>{name}</li>)}
         </ul>
@@ -119,6 +132,22 @@ const preview =
     display: flex;
     flex-wrap: wrap;
     gap: 0.75rem;
+  }
+
+  .drawing {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+  }
+
+  .drawing p {
+    display: flex;
+    gap: 1.5rem;
+  }
+
+  .frame {
+    border: 1px solid var(--color);
+    padding: 1rem;
   }
 
   pre {

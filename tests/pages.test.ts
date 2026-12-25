@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { profile } from "../src/data/profile";
 import { projects } from "../src/data/projects";
+import { numberFigures } from "../src/lib/timeline";
 import { $, isBuilt, open, spoken, text } from "./built-page";
 
 const visible = [
@@ -74,9 +75,15 @@ describe("projects", () => {
   );
 
   it.each(projects.map((p) => [p.slug, p] as const))(
-    "%s shows all its screenshots, links and code",
+    "%s shows its figure, dates, screenshots, links and code",
     (slug, project) => {
       open(`/projects/${slug}/`);
+      expect(spoken($("h1"))).toBe(project.title);
+      expect(text($("h1"))).toContain(project.emoji);
+      expect(document.title).not.toContain(project.emoji);
+      const figure = numberFigures(projects).get(slug);
+      expect(text($(".figure"))).toBe(`Fig. ${figure}`);
+      expect($(".dates time").getAttribute("datetime")).toBe(project.start);
       expect(
         [...document.querySelectorAll("main img")].map((i) =>
           i.getAttribute("alt"),
