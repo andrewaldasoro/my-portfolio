@@ -109,6 +109,12 @@ p {
     box-shadow 0.5s;
 }
 
+/* Beside a title. The tight spacing of titles would glue them together. */
+.emoji {
+  margin-right: 0.15em;
+  letter-spacing: 0;
+}
+
 /* A framed area, plain like the paper so the letters stay out. */
 .sheet {
   background: var(--background-color);
