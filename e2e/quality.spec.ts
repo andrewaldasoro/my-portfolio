@@ -30,6 +30,27 @@ test("every page is accessible", async ({ page }) => {
   }
 });
 
+test("the dark mode is accessible, with its colors open", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+  for (const path of ["/projects/", "/format-text/", "/"]) {
+    await page.goto(path);
+    if (path === "/")
+      await page.getByRole("button", { name: "Colors", exact: true }).click();
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    expect
+      .soft(
+        violations.map((v) => `${v.id}: ${v.nodes[0]?.html.slice(0, 120)}`),
+        path,
+      )
+      .toEqual([]);
+  }
+  await page.setViewportSize({ width: 320, height: 640 });
+  const box = await page.locator("#colors").boundingBox();
+  expect(box?.x).toBeGreaterThanOrEqual(0);
+  expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(320);
+  expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(640);
+});
+
 test("nothing overflows at any width", async ({ page }) => {
   await page.goto("/");
   for (const width of [320, 390, 768, 1440]) {

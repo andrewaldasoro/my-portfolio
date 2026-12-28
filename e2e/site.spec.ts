@@ -46,14 +46,46 @@ test("colors change as fast as someone clicks, and stay", async ({ page }) => {
   await expect(undo).toBeDisabled();
   expect(await background(page)).toBe(first);
 
-  await page.getByRole("button", { name: "Midnight" }).click();
+  await page.getByRole("button", { name: "Lilac" }).click();
   await expect(page.locator(".spread")).toHaveCount(0);
   await expect(page.locator("html")).toHaveCSS(
     "background-color",
-    "rgb(29, 43, 83)",
+    "rgb(201, 184, 255)",
   );
   await page.goto("/projects/");
-  expect(await background(page)).toBe("#1d2b53");
+  expect(await background(page)).toBe("#c9b8ff");
+});
+
+test("the page follows the computer until a mode is chosen", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/");
+  const root = page.locator("html");
+  await expect(root).toHaveCSS("background-color", "rgb(29, 43, 83)");
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect(root).toHaveCSS("background-color", "rgb(245, 206, 77)");
+  await openPalette(page);
+  await page.getByRole("button", { name: "Dark", exact: true }).click();
+  await expect(palette(page).locator(".swatch:visible")).toHaveCount(8);
+  await expect(page.locator(".spread")).toHaveCount(0);
+
+  // The next page has the color before its body exists.
+  await page.addInitScript(() => {
+    new MutationObserver((_, observer) => {
+      if (!document.body) return;
+      observer.disconnect();
+      document.documentElement.dataset.first = getComputedStyle(
+        document.documentElement,
+      ).backgroundColor;
+    }).observe(document, { childList: true, subtree: true });
+  });
+  await page.goto("/projects/");
+  await expect(root).toHaveAttribute("data-first", "rgb(29, 43, 83)");
+  await expect(page.locator("link[rel=icon]")).toHaveAttribute(
+    "href",
+    /1d2b53/,
+  );
 });
 
 test("framed areas let a new color through", async ({ page }) => {
