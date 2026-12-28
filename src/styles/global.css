@@ -5,6 +5,14 @@
   color-scheme: light dark;
 }
 
+/* Until the script applies the visitor's own theme. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background-color: #1d2b53;
+    --color: #ffffff;
+  }
+}
+
 * {
   box-sizing: border-box;
   margin: 0;

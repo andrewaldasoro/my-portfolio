@@ -7,6 +7,15 @@ import { palette } from "../data/palette";
   <span class="name">Colors</span>
 </button>
 <div id="colors" popover role="dialog" aria-label="Colors">
+  <div class="modes" role="group" aria-label="Mode">
+    {
+      ["Light", "Dark", "System"].map((name) => (
+        <button type="button" data-mode={name.toLowerCase()} aria-pressed="false">
+          {name}
+        </button>
+      ))
+    }
+  </div>
   <div class="swatches">
     {
       palette.map(({ name, color }) => (
@@ -76,6 +85,25 @@ import { palette } from "../data/palette";
   #colors:popover-open {
     display: grid;
     gap: 1rem;
+  }
+
+  .modes {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .modes button {
+    min-height: 2.75rem;
+    padding: 0;
+  }
+
+  .modes button + button {
+    border-left: 0;
+  }
+
+  .modes [aria-pressed="true"] {
+    background: var(--color);
+    color: var(--background-color);
   }
 
   .swatches {
