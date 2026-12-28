@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import sharp from "sharp";
 import { expect, test } from "./fixtures";
 
 const background = (page: Page) =>
@@ -168,4 +169,72 @@ test("the names of the parts come back after a project turned", async ({
   await page.getByRole("heading", { level: 1 }).hover();
   await expect(names).toHaveCSS("opacity", "1");
   await expect(cover.locator("canvas")).toHaveCount(0);
+});
+
+test("the lines touch the letters of the name when a phone zooms in", async ({
+  page,
+}) => {
+  // The height of the letters is no whole number of pixels at this width.
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/");
+  // Only the name, white on black, in the corner that stays in view.
+  await page.addStyleTag({
+    content: `
+      :root { --color: #fff !important; --background-color: #000 !important }
+      * { animation: none !important; transition: none !important }
+      body * { visibility: hidden }
+      .word, .cap, .base { visibility: visible }
+      header, .hello { display: none !important }
+      .hero { align-content: start !important }
+      .guide::before { opacity: 1 !important }
+      .only-lines h1 { color: transparent }
+      .only-letters .guide { visibility: hidden }`,
+  });
+  const zoom = 4;
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Emulation.setPageScaleFactor", { pageScaleFactor: zoom });
+
+  /** First and last bright row, in the columns of the first letter. */
+  const edges = async (only: "only-lines" | "only-letters") => {
+    await page.evaluate((name) => {
+      document.body.classList.remove("only-lines", "only-letters");
+      document.body.classList.add(name);
+      // Captured at once, the picture would still be the previous one.
+      return new Promise((done) =>
+        requestAnimationFrame(() => requestAnimationFrame(done)),
+      );
+    }, only);
+    const { data: png } = await cdp.send("Page.captureScreenshot");
+    const { data, info } = await sharp(Buffer.from(png, "base64"))
+      .greyscale()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    const area = await page.evaluate(() => {
+      const word = document.querySelector(".word")?.getBoundingClientRect();
+      const { width } = visualViewport ?? { width: innerWidth };
+      if (!word) throw new Error("no name");
+      return { left: word.left / width, bottom: word.bottom, width };
+    });
+    const scale = info.width / area.width;
+    const left = Math.round(area.left * info.width);
+    const rows = [];
+    for (let y = 0; y < Math.min(info.height, area.bottom * scale); y++) {
+      const start = (y * info.width + left) * info.channels;
+      const row = data.subarray(start, start + 30 * scale * info.channels);
+      if (row.some((value) => value > 127)) rows.push(y);
+    }
+    return { top: rows[0] ?? -1, bottom: rows.at(-1) ?? -1 };
+  };
+
+  // Boxes are rounded to whole pixels, so the error depends on the position.
+  for (const padding of [20, 20.3, 20.6]) {
+    await page.locator(".hero").evaluate((hero, top) => {
+      hero.style.paddingTop = `${top}px`;
+    }, padding);
+    const letters = await edges("only-letters");
+    const lines = await edges("only-lines");
+    expect(letters.top).toBeGreaterThan(0);
+    expect(Math.abs(lines.top - letters.top)).toBeLessThanOrEqual(1);
+    expect(Math.abs(lines.bottom - letters.bottom)).toBeLessThanOrEqual(1);
+  }
 });

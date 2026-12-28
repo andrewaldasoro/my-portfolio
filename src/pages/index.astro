@@ -28,6 +28,7 @@ const featured = [...figures].flatMap(([slug, figure]) => {
             <span class="word">
               <span class="guide cap" />
               <span class="guide x" />
+              <span class="guide base" />
               {word}
             </span>{" "}
           </>
@@ -87,38 +88,47 @@ const featured = [...figures].flatMap(([slug, figure]) => {
     white-space: nowrap;
   }
 
-  /* Stands on the baseline, as tall as the letters of the visitor's font. */
+  /* Starts on the baseline and moves up by a height of the visitor's font.
+     Only a transform is exact: the edges of a box are rounded to whole pixels,
+     which shows when a phone zooms in. */
   .guide {
     position: relative;
     display: inline-block;
     width: 0;
-    height: 0.72em;
+    height: 0;
   }
 
-  /* Two heights in one rule would be merged into the last one. */
+  .guide.cap {
+    transform: translateY(-0.72em);
+  }
+
+  /* Two values in one rule would be merged into the last one. */
   @supports (height: 1cap) {
-    .guide {
-      height: 1cap;
+    .guide.cap {
+      transform: translateY(-1cap);
     }
   }
 
   .guide.x {
-    height: 1ex;
+    transform: translateY(-1ex);
   }
 
   .guide::before {
     position: absolute;
-    inset: 0 -200vw;
-    border: solid var(--color);
-    border-width: 1px 0;
+    inset: 0 -200vw auto;
+    border-top: 1px solid var(--color);
     opacity: 0.5;
     content: "";
   }
 
   .guide.x::before {
-    border-width: 1px 0 0;
     border-top-style: dashed;
     opacity: 0.4;
+  }
+
+  /* Its lower edge is where the letters stand. */
+  .guide.base::before {
+    inset: auto -200vw 0;
   }
 
   /* Names of the lines, for the eyes only. */
@@ -143,7 +153,7 @@ const featured = [...figures].flatMap(([slug, figure]) => {
     content: "x-height" / "";
   }
 
-  .word:last-child .cap::after {
+  .word:last-child .base::after {
     top: calc(100% + 0.4rem);
     content: "baseline" / "";
   }
