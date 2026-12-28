@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { vi } from "vitest";
+import type { Tone } from "../src/lib/color";
 
 const fileOf = (path: string) =>
   `dist${path.replace(/\/$/, "/index.html")}`.replace(
@@ -11,15 +12,20 @@ export const isBuilt = (path: string) => existsSync(fileOf(path));
 
 /** Shows a page of the built site in the simulated browser, without scripts. */
 export function open(path: string, file = fileOf(path)): void {
-  const html = readFileSync(file, "utf8")
+  const page = readFileSync(file, "utf8");
+  const html = page
     .replace(/<script[\s\S]*?<\/script>/g, "")
     .replace(/^[\s\S]*?<html[^>]*>|<\/html>[\s\S]*$/g, "");
   const { happyDOM } = window as unknown as {
     happyDOM: { setURL(url: string): void };
   };
   happyDOM.setURL(`http://localhost${path}`);
-  document.documentElement.removeAttribute("style");
-  document.documentElement.innerHTML = html;
+  const root = document.documentElement;
+  for (const name of root.getAttributeNames()) root.removeAttribute(name);
+  const [, own = ""] = page.match(/<html([^>]*)>/) ?? [];
+  for (const [, name = "", value = ""] of own.matchAll(/([\w-]+)="([^"]*)"/g))
+    root.setAttribute(name, value);
+  root.innerHTML = html;
 }
 
 export const $ = <T extends Element = HTMLElement>(selector: string): T => {
@@ -64,12 +70,33 @@ export function trackListeners(): () => void {
   };
 }
 
-/** What the simulated browser lacks: no motion, no drawing, a real width. */
+let system: Tone = "light";
+let onSystem: (() => void)[] = [];
+
+/** Changes the mode of the visitor's computer. */
+export function setSystem(tone: Tone): void {
+  system = tone;
+  for (const listener of onSystem) listener();
+}
+
+/**
+ * What the simulated browser lacks: no motion, no drawing, a real width, and a
+ * computer in light mode.
+ */
 export function fakeBrowser(): void {
-  vi.stubGlobal("matchMedia", () => ({
-    matches: true,
-    addEventListener() {},
-  }));
+  system = "light";
+  onSystem = [];
+  vi.stubGlobal("matchMedia", (query: string) => {
+    const dark = query.includes("prefers-color-scheme: dark");
+    return {
+      get matches() {
+        return !dark || system === "dark";
+      },
+      addEventListener(_: string, listener: () => void) {
+        if (dark) onSystem.push(listener);
+      },
+    };
+  });
   const nothing = new Proxy({}, { get: () => () => {}, set: () => true });
   HTMLCanvasElement.prototype.getContext = (() => nothing) as never;
   Object.defineProperty(HTMLCanvasElement.prototype, "clientWidth", {

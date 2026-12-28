@@ -3,7 +3,7 @@ import { Font } from "astro:assets";
 import SiteHeader from "../components/SiteHeader.astro";
 import TitleBlock from "../components/TitleBlock.astro";
 import { profile } from "../data/profile";
-import { readableText } from "../lib/color";
+import { readableText, toneOf } from "../lib/color";
 import { applySavedTheme } from "../lib/theme-init";
 import "../styles/global.css";
 
@@ -35,7 +35,7 @@ const url = new URL(Astro.url.pathname, Astro.site).href;
 const imageUrl = new URL(image, Astro.site).href;
 const fixedTheme =
   background &&
-  `--background-color:${background};--color:${readableText(background)}`;
+  `--background-color:${background};--color:${readableText(background)};color-scheme:${toneOf(background)}`;
 
 // Chromium prepares the next page while a link is hovered. Others ignore it.
 const speculationRules = JSON.stringify({
