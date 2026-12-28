@@ -16,7 +16,7 @@ html {
   overflow-x: clip;
   background: var(--background-color);
   color: var(--color);
-  font-family: system-ui, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  font-family: var(--font);
   line-height: 1.5;
   -webkit-text-size-adjust: none;
   text-size-adjust: none;

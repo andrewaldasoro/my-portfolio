@@ -75,6 +75,14 @@ test.describe("offline", () => {
       "data-phase",
       "running",
     );
+    // The font is saved with the pages.
+    const fonts = await page.evaluate(async () => {
+      await document.fonts.ready;
+      return [...document.fonts]
+        .filter((font) => !font.family.includes("fallback"))
+        .map((font) => font.status);
+    });
+    expect(fonts).toEqual(["loaded"]);
     await page.goto("/projects/");
     await expect(page.locator("h1")).toHaveText("This page drifted away");
     await toggle(page).click();

@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Portfolio at https://andrewaldasoro.com, an add-on to Andrew Aldasoro's resume for recruiters. Static Astro site on AWS Amplify. Speed is a feature: no UI framework, no browser dependencies, under 10 kB of compressed JavaScript per page.
+Portfolio at https://andrewaldasoro.com, an add-on to Andrew Aldasoro's resume for recruiters. Static Astro site on AWS Amplify. Speed is a feature: no UI framework, no browser dependencies, under 10 kB of compressed JavaScript per page and one font of 14 kB.
 
 ## Commands
 
@@ -44,7 +44,9 @@ TypeScript stays on 6 until `@astrojs/check` accepts 7.
 
 **Inline scripts.** Pages must not load script files, or the saved offline copy breaks; `check-dist.mjs` enforces it. Code imported by two scripts of one page becomes a file: import it from one of them.
 
-**The look: a technical drawing.** 1px lines with square corners in `--color`, drawings as thin lines with hatching, and a title block at the end of every page (`Base`'s `sheet` prop) except Lucas's, where the dedication comes last. Give framed areas the `sheet` class and boxed links or buttons the `boxed` class: both let a new color spread through. Emojis go in `<span class="emoji" aria-hidden="true">`, but never with the projects: they clash with the engraved covers. The lines through the name on the home page are measured in `cap` and `ex`, so they fit any font.
+**The look: a technical drawing.** 1px lines with square corners in `--color`, drawings as thin lines with hatching, and a title block at the end of every page (`Base`'s `sheet` prop) except Lucas's, where the dedication comes last. Give framed areas the `sheet` class and boxed links or buttons the `boxed` class: both let a new color spread through. Emojis go in `<span class="emoji" aria-hidden="true">`, but never with the projects: they clash with the engraved covers. The lines through the name on the home page are measured in `cap` and `ex`, and moved with a transform, because the edges of boxes are rounded to whole pixels.
+
+**Font.** Inter Tight everywhere, so every device shows the same letters; its "d" and "l" are exactly as tall as its capitals. Astro's `fonts` setting serves one 14 kB file that only holds the characters the site uses. A test fails when a page needs another one: `src/assets/fonts/README.md` tells how to add it. The letters behind the pages and those of the 404 page keep the fonts of the system.
 
 **Covers.** Each project is a 3D model in `src/covers/`, a distance function in GLSL. `pnpm covers` draws its still images in `src/assets/covers/`, and a test fails when a model changed after that. One image is a mask for both the ink and the paper, so it follows every color. Under a mouse or the keyboard focus, `covers.ts` loads the model and swaps the image for a live WebGL2 drawing (`engraver.ts`, the same code that draws the images). It keeps the image with reduced motion, on slow computers and where shaders would block the page.
 

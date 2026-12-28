@@ -128,7 +128,7 @@ it("introduces Andrew and his projects in the timeline's order", () => {
 it("measures the name's lines in browsers without cap units too", () => {
   open("/");
   const styles = [...document.querySelectorAll("style")].map(text).join("");
-  expect(styles).toMatch(/translateY\(-0?\.72em\)/);
+  expect(styles).toMatch(/translateY\(-0?\.727em\)/);
 });
 
 it("tells the projects as a timeline, beside the job of their time", () => {
@@ -234,4 +234,34 @@ it("credits Lucas at the end of his page", () => {
   open("/lucas/");
   const last = document.querySelector("main p:last-of-type");
   expect(last && text(last)).toBe("In loving memory of Lucas");
+});
+
+describe("font", () => {
+  const everywhere = [...visible, "/404/", "/offline/", "/lucas/"];
+
+  it.each(everywhere)("has every character of %s", (path) => {
+    open(path);
+    const styles = [...document.querySelectorAll("style")].map(text).join("");
+    const ranges = [
+      ...(styles.match(/unicode-range:([^;}]+)/)?.[1] ?? "").matchAll(
+        /U\+([\dA-F]+)(?:-([\dA-F]+))?/gi,
+      ),
+    ].map(([, from = "", to = from]) => [parseInt(from, 16), parseInt(to, 16)]);
+    expect(ranges).not.toEqual([]);
+    for (const other of document.querySelectorAll("script, style"))
+      other.remove();
+    const missing = [...(document.body.textContent ?? "")].filter((char) => {
+      const code = char.codePointAt(0) ?? 0;
+      // Emojis, and the mark that colors them, come from the device.
+      if (/\s|\p{Extended_Pictographic}|\uFE0F/u.test(char)) return false;
+      return !ranges.some(([from = 0, to = 0]) => from <= code && code <= to);
+    });
+    expect(missing).toEqual([]);
+  });
+
+  it.each(everywhere)("is requested early by %s", (path) => {
+    open(path);
+    const fonts = document.querySelectorAll("link[rel=preload][as=font]");
+    expect(fonts).toHaveLength(1);
+  });
 });

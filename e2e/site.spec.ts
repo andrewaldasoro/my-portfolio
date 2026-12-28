@@ -194,6 +194,8 @@ test("the lines touch the letters of the name when a phone zooms in", async ({
   const cdp = await page.context().newCDPSession(page);
   await cdp.send("Emulation.setPageScaleFactor", { pageScaleFactor: zoom });
 
+  await page.evaluate(() => document.fonts.ready);
+
   /** First and last bright row, in the columns of the first letter. */
   const edges = async (only: "only-lines" | "only-letters") => {
     await page.evaluate((name) => {
@@ -218,12 +220,16 @@ test("the lines touch the letters of the name when a phone zooms in", async ({
     const scale = info.width / area.width;
     const left = Math.round(area.left * info.width);
     const rows = [];
+    let tallest = -1;
     for (let y = 0; y < Math.min(info.height, area.bottom * scale); y++) {
       const start = (y * info.width + left) * info.channels;
       const row = data.subarray(start, start + 30 * scale * info.channels);
       if (row.some((value) => value > 127)) rows.push(y);
+      // Up to the "d", and short of the scrollbar.
+      const more = data.subarray(start, start + 90 * scale * info.channels);
+      if (tallest < 0 && more.some((value) => value > 127)) tallest = y;
     }
-    return { top: rows[0] ?? -1, bottom: rows.at(-1) ?? -1 };
+    return { top: rows[0] ?? -1, bottom: rows.at(-1) ?? -1, tallest };
   };
 
   // Boxes are rounded to whole pixels, so the error depends on the position.
@@ -236,5 +242,7 @@ test("the lines touch the letters of the name when a phone zooms in", async ({
     expect(letters.top).toBeGreaterThan(0);
     expect(Math.abs(lines.top - letters.top)).toBeLessThanOrEqual(1);
     expect(Math.abs(lines.bottom - letters.bottom)).toBeLessThanOrEqual(1);
+    // Some fonts, such as Android's, have a "d" that is taller than the "A".
+    expect(Math.abs(lines.top - letters.tallest)).toBeLessThanOrEqual(1);
   }
 });

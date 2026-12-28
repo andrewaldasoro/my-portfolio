@@ -61,4 +61,4 @@ Every push to `main` is published by [AWS Amplify](https://aws.amazon.com/amplif
 
 ## License
 
-The code is under the [Apache License 2.0](LICENSE). Social logos are from [Simple Icons](https://simpleicons.org).
+The code is under the [Apache License 2.0](LICENSE). Social logos are from [Simple Icons](https://simpleicons.org). The font, [Inter Tight](src/assets/fonts), is under the [SIL Open Font License](src/assets/fonts/OFL.txt).
