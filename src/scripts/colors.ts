@@ -1,6 +1,7 @@
-import { randomColor, readableText, type Tone, toneOf } from "../lib/color";
-import { activeTone, type Mode, type Theme, withColor } from "../lib/theme";
-import { applySavedTheme } from "../lib/theme-init";
+import { randomColor } from "../lib/color";
+import type { Mode, Theme } from "../lib/theme-init";
+
+const { activeTone, savedTheme, showIcon, toneOf, withColor } = window.theme;
 
 interface Look {
   theme: Theme;
@@ -14,9 +15,8 @@ const own = document.querySelector<HTMLInputElement>("#own-color");
 const modes = document.querySelectorAll<HTMLElement>("[data-mode]");
 const swatches = document.querySelectorAll<HTMLElement>(".swatch");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-const systemDark = matchMedia("(prefers-color-scheme: dark)");
 
-let current: Look = { theme: applySavedTheme() };
+let current: Look = { theme: savedTheme() };
 if ("fixedTheme" in root.dataset) current.fixed = readColor();
 const history: Look[] = [];
 let spreading: Animation | undefined;
@@ -25,8 +25,7 @@ function readColor() {
   return getComputedStyle(root).getPropertyValue("--background-color").trim();
 }
 
-const system = (): Tone => (systemDark.matches ? "dark" : "light");
-const tone = () => activeTone(current.theme, system());
+const tone = () => activeTone(current.theme);
 /** The color of the page. The sky of Lucas's game may cover it. */
 const color = () => current.fixed ?? current.theme[tone()];
 
@@ -39,14 +38,13 @@ function mark() {
     swatch.hidden = toneOf(offered) !== tone();
     swatch.ariaPressed = String(offered === color());
   }
+  showIcon(color());
   if (own) own.value = color();
   if (undo) undo.disabled = history.length === 0;
 }
 
 function paint(color: string) {
-  root.style.setProperty("--background-color", color);
-  root.style.setProperty("--color", readableText(color));
-  root.style.setProperty("color-scheme", toneOf(color));
+  window.theme.paint(color);
   document.dispatchEvent(new Event("themechange"));
 }
 
@@ -120,7 +118,7 @@ for (const button of modes)
   );
 
 const chooseColor = (color: string, source: Element) =>
-  choose(withColor(current.theme, color, system()), source);
+  choose(withColor(current.theme, color), source);
 
 for (const swatch of swatches)
   swatch.addEventListener("click", () =>
@@ -128,9 +126,11 @@ for (const swatch of swatches)
   );
 
 const surprise = document.querySelector<HTMLElement>("#surprise");
-surprise?.addEventListener("click", () =>
-  chooseColor(randomColor(tone()), surprise),
-);
+surprise?.addEventListener("click", () => {
+  let color = randomColor();
+  while (toneOf(color) !== tone()) color = randomColor();
+  chooseColor(color, surprise);
+});
 
 undo?.addEventListener("click", () => {
   // After a run of Lucas, the first thing to undo is his sky.
@@ -144,7 +144,7 @@ undo?.addEventListener("click", () => {
 // one replaces the last, so passing by the other mode leaves nothing behind.
 let before: Theme | undefined;
 own?.addEventListener("input", () => {
-  const theme = withColor(before ?? current.theme, own.value, system());
+  const theme = withColor(before ?? current.theme, own.value);
   if (before) change({ theme });
   else {
     before = current.theme;
@@ -157,7 +157,7 @@ own?.addEventListener("change", () => {
 
 /** Catches up with a theme chosen on another page while this one waited. */
 function refresh() {
-  current = { ...current, theme: applySavedTheme(current.theme) };
+  current = { ...current, theme: savedTheme(current.theme) };
   mark();
   paint(color());
 }
@@ -167,7 +167,9 @@ document.addEventListener("sky", (event) => {
   paint((event as CustomEvent<string>).detail);
   if (undo) undo.disabled = false;
 });
-systemDark.addEventListener("change", () => show());
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () =>
+  show(),
+);
 document.addEventListener("prerenderingchange", refresh);
 window.addEventListener("pageshow", (event) => {
   if (event.persisted) refresh();

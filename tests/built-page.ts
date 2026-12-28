@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { vi } from "vitest";
-import type { Tone } from "../src/lib/color";
+import type { Tone } from "../src/lib/theme-init";
 
 const fileOf = (path: string) =>
   `dist${path.replace(/\/$/, "/index.html")}`.replace(
@@ -10,7 +10,10 @@ const fileOf = (path: string) =>
 
 export const isBuilt = (path: string) => existsSync(fileOf(path));
 
-/** Shows a page of the built site in the simulated browser, without scripts. */
+/**
+ * Shows a page of the built site in the simulated browser. Of its scripts, only
+ * the one that finds the colors before the first paint runs.
+ */
 export function open(path: string, file = fileOf(path)): void {
   const page = readFileSync(file, "utf8");
   const html = page
@@ -26,6 +29,8 @@ export function open(path: string, file = fileOf(path)): void {
   for (const [, name = "", value = ""] of own.matchAll(/([\w-]+)="([^"]*)"/g))
     root.setAttribute(name, value);
   root.innerHTML = html;
+  const [, themeScript = ""] = page.match(/<script>([\s\S]*?)<\/script>/) ?? [];
+  new Function(themeScript)();
 }
 
 export const $ = <T extends Element = HTMLElement>(selector: string): T => {

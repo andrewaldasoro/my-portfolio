@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { contrastRatio, toneOf } from "../src/lib/color";
+import { contrastRatio, iconOf, toneOf } from "../src/lib/theme-init";
 import {
   $,
   button,
@@ -16,6 +16,7 @@ let endPage = () => {};
 const root = () => document.documentElement;
 const color = (name = "--background-color") =>
   getComputedStyle(root()).getPropertyValue(name).trim();
+const icon = () => $("link[rel=icon]").getAttribute("href");
 /** The color a visitor would find on the next page. */
 const savedColor = () => {
   const theme = JSON.parse(localStorage.getItem("theme") ?? "{}");
@@ -227,6 +228,20 @@ describe("light, dark or system", () => {
     expect(color()).toBe("#1d2b53");
   });
 
+  it("gives the icon of the tab the color of the page", async () => {
+    await start();
+    expect(icon()).toBe(iconOf("#f5ce4d"));
+    button("Lilac").click();
+    expect(icon()).toBe(iconOf("#c9b8ff"));
+    button("Dark").click();
+    expect(icon()).toBe(iconOf("#1d2b53"));
+    button("Undo").click();
+    expect(icon()).toBe(iconOf("#c9b8ff"));
+    button("Undo").click();
+    setSystem("dark");
+    expect(icon()).toBe(iconOf("#1d2b53"));
+  });
+
   it("keeps the choice when storage is blocked and the page comes back", async () => {
     const blocked = () => {
       throw new Error("blocked");
@@ -243,6 +258,7 @@ describe("light, dark or system", () => {
   it("leaves the color of the 404 alone until one is chosen", async () => {
     await start("/nope", "dist/404.html");
     expect(color()).toBe("#ff6347");
+    expect(icon()).toBe(iconOf("#ff6347"));
     setSystem("dark");
     comeBack();
     expect(color()).toBe("#ff6347");
@@ -396,6 +412,7 @@ describe("the sky of the game", () => {
     finish();
     expect(color()).toBe(DAY);
     expect(localStorage.getItem("theme")).toBeNull();
+    expect(icon()).toBe(iconOf("#1d2b53"));
     expect(button("Midnight").ariaPressed).toBe("true");
   });
 
