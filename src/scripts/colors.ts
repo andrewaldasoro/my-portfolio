@@ -1,4 +1,4 @@
-import { randomColor, readableText } from "../lib/color";
+import { randomColor, readableText, toneOf } from "../lib/color";
 import { applySavedTheme } from "../lib/theme-init";
 
 const root = document.documentElement;
@@ -93,7 +93,9 @@ for (const swatch of swatches)
   );
 
 const surprise = document.querySelector<HTMLElement>("#surprise");
-surprise?.addEventListener("click", () => choose(randomColor(), surprise));
+surprise?.addEventListener("click", () =>
+  choose(randomColor(toneOf(current)), surprise),
+);
 
 undo?.addEventListener("click", () => {
   // After a run of Lucas, the first thing to undo is his sky.

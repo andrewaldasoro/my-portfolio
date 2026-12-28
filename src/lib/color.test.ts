@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { contrastRatio, randomColor, readableText } from "./color";
+import { contrastRatio, randomColor, readableText, toneOf } from "./color";
 
 describe("contrastRatio", () => {
   it("is 21 between black and white, in either order", () => {
@@ -24,8 +24,12 @@ describe("readableText", () => {
 });
 
 describe("randomColor", () => {
+  it.each(["light", "dark"] as const)("only gives %s colors", (tone) => {
+    for (let i = 0; i < 200; i++) expect(toneOf(randomColor(tone))).toBe(tone);
+  });
+
   it("covers the whole range and always pads", () => {
-    expect(randomColor(() => 0)).toBe("#000000");
-    expect(randomColor(() => 0.9999999999)).toBe("#ffffff");
+    expect(randomColor("dark", () => 0)).toBe("#000000");
+    expect(randomColor("light", () => 0.9999999999)).toBe("#ffffff");
   });
 });
