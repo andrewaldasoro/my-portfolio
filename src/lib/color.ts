@@ -1,6 +1,14 @@
-export function randomColor(random: () => number = Math.random): string {
+/** Light colors are easier to read with black text, dark ones with white. */
+export type Tone = "light" | "dark";
+
+/** Any color of the tone. */
+export function randomColor(
+  tone: Tone,
+  random: () => number = Math.random,
+): string {
   const value = Math.floor(random() * 0x1000000);
-  return `#${value.toString(16).padStart(6, "0")}`;
+  const color = `#${value.toString(16).padStart(6, "0")}`;
+  return toneOf(color) === tone ? color : randomColor(tone, random);
 }
 
 /** WCAG 2 relative luminance. */
@@ -24,4 +32,8 @@ export function readableText(background: string): "#000000" | "#ffffff" {
     contrastRatio(background, "#ffffff")
     ? "#000000"
     : "#ffffff";
+}
+
+export function toneOf(background: string): Tone {
+  return readableText(background) === "#000000" ? "light" : "dark";
 }
