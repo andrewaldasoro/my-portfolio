@@ -232,7 +232,7 @@ it("tells search engines to skip the hidden and error pages", () => {
 
 it("credits Lucas at the end of his page", () => {
   open("/lucas/");
-  const last = document.querySelector("main p:last-of-type");
+  const last = [...document.querySelectorAll("main p")].at(-1);
   expect(last && text(last)).toBe("In loving memory of Lucas");
 });
 

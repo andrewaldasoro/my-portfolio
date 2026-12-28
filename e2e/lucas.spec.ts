@@ -80,3 +80,76 @@ test("the text fades from black to white at nightfall", async ({ page }) => {
   await page.goto("/projects/");
   await expect(root).toHaveCSS("background-color", own);
 });
+
+test("there is no full screen button for a mouse", async ({ page }) => {
+  await page.goto("/lucas/");
+  await expect(page.locator("#duck")).toBeVisible();
+  await expect(page.locator("#full")).toBeHidden();
+});
+
+test.describe("on a phone", () => {
+  test.use({
+    hasTouch: true,
+    isMobile: true,
+    viewport: { width: 390, height: 664 },
+  });
+
+  test("the game fills the screen, upright and sideways", async ({ page }) => {
+    // As on an iPhone. The real one would also resize the window of the test.
+    await page.addInitScript(() =>
+      Object.assign(Element.prototype, { requestFullscreen: undefined }),
+    );
+    await page.goto("/lucas/");
+    const hint = page.getByText("Turn your phone to see further");
+    const game = page.locator("#runner");
+    await expect(hint).toBeHidden();
+    await page.evaluate(() => scrollTo(0, 120));
+    await page.getByRole("button", { name: "Full screen" }).tap();
+
+    for (const [width, height] of [
+      [390, 664],
+      [320, 454],
+      [750, 342],
+      [568, 232],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      const upright = height > width;
+      await expect(hint).toBeVisible({ visible: upright });
+      const at = `${width} by ${height}`;
+      const box = async (selector: string) => {
+        const found = await page.locator(selector).boundingBox();
+        if (!found) throw new Error(`${selector} is not there, ${at}`);
+        expect(found.x, `${selector}, ${at}`).toBeGreaterThanOrEqual(0);
+        expect(found.y, `${selector}, ${at}`).toBeGreaterThanOrEqual(0);
+        expect(found.x + found.width, at).toBeLessThanOrEqual(width);
+        expect(found.y + found.height, at).toBeLessThanOrEqual(height);
+        return found;
+      };
+      expect(await box("#game")).toEqual({ x: 0, y: 0, width, height });
+      const [scene, jump, duck] = [
+        await box("#runner canvas"),
+        await box("#jump"),
+        await box("#duck"),
+      ];
+      await box("#full");
+      // The highest jump is 162px above ground that is 14px from the end.
+      expect(scene.height, at).toBeGreaterThan(176);
+      expect(jump.x, at).toBeLessThan(duck.x);
+      if (upright) expect(jump.y, at).toBeGreaterThan(scene.y + scene.height);
+      else expect(scene.x, at).toBeGreaterThanOrEqual(jump.x + jump.width);
+    }
+
+    // Turning the phone does not stop a run.
+    await page.setViewportSize({ width: 390, height: 664 });
+    await game.tap();
+    await expect(game).toHaveAttribute("data-phase", "running");
+    await expect(hint).toBeHidden();
+    await page.setViewportSize({ width: 750, height: 342 });
+    await page.waitForTimeout(200);
+    await expect(game).toHaveAttribute("data-phase", "running");
+    await page.setViewportSize({ width: 390, height: 664 });
+    await page.getByRole("button", { name: "Close full screen" }).tap();
+    await expect(game).toHaveAttribute("data-phase", "over");
+    expect(await page.evaluate(() => scrollY)).toBe(120);
+  });
+});
