@@ -178,6 +178,7 @@ describe("light, dark or system", () => {
     setSystem("dark");
     expect(color()).toBe("#1d2b53");
     expect(color("--color")).toBe("#ffffff");
+    expect(root().style.getPropertyValue("color-scheme")).toBe("dark");
     expect(offered()).toEqual(Array(8).fill("dark"));
     button("Light").click();
     expect(color()).toBe("#f5ce4d");
@@ -218,6 +219,63 @@ describe("light, dark or system", () => {
     button("Undo").click();
     expect(color()).toBe("#f5ce4d");
     expect(button("Undo").disabled).toBe(true);
+  });
+
+  // Safari sends a change with every color, and Firefox on a Mac only when its
+  // window closes, maybe long after the visitor went on with something else.
+  it("takes a drag as one step in Safari too", async () => {
+    await start();
+    button("Dark").click();
+    button("Forest").click();
+    button("System").click();
+    for (const value of ["#c9b8ff", "#1f1f3a", "#8fd0f0"]) pick(value);
+    expect(pressed()).toEqual(["System"]);
+    expect(color()).toBe("#8fd0f0");
+    button("Undo").click();
+    expect(color()).toBe("#f5ce4d");
+    button("Dark").click();
+    expect(color()).toBe("#1f4d3a");
+  });
+
+  it("starts a new step after another button, with the picker open", async () => {
+    await start();
+    const own = $<HTMLInputElement>("#own-color");
+    const drag = (value: string) => {
+      own.value = value;
+      own.dispatchEvent(new Event("input"));
+    };
+    drag("#c9b8ff");
+    button("Undo").click();
+    drag("#8fd0f0");
+    expect(button("Undo").disabled).toBe(false);
+    button("Dark").click();
+    button("Forest").click();
+    drag("#ffb48f");
+    button("Dark").click();
+    expect(color()).toBe("#1f4d3a");
+  });
+
+  it("starts a new step when the picker opens again", async () => {
+    await start();
+    const own = $<HTMLInputElement>("#own-color");
+    for (const value of ["#c9b8ff", "#8fd0f0"]) {
+      own.dispatchEvent(new Event("click"));
+      pick(value);
+    }
+    button("Undo").click();
+    expect(color()).toBe("#c9b8ff");
+  });
+
+  it("shows a mode chosen on another page when coming back", async () => {
+    await start();
+    localStorage.setItem(
+      "theme",
+      JSON.stringify({ mode: "dark", light: "#c9b8ff", dark: "#1f4d3a" }),
+    );
+    comeBack();
+    expect(pressed()).toEqual(["Dark"]);
+    expect(offered()).toEqual(Array(8).fill("dark"));
+    expect(icon()).toBe(iconOf("#1f4d3a"));
   });
 
   it("undoes to the color of the computer's mode", async () => {
@@ -468,6 +526,7 @@ describe("the sky of the game", () => {
     vi.advanceTimersByTime(1_800);
     setSystem("dark");
     expect(color()).toBe(DAY);
+    expect(button("Undo").disabled).toBe(false);
     vi.advanceTimersByTime(100);
     expect(color()).toBe(DAY);
     comeBack();

@@ -19,6 +19,13 @@ const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 let current: Look = { theme: savedTheme() };
 if ("fixedTheme" in root.dataset) current.fixed = readColor();
 const history: Look[] = [];
+/**
+ * The theme when a drag in the browser's color picker began. Every color on the
+ * way replaces the last, so passing by the other mode leaves nothing behind.
+ * Browsers disagree on when a drag ends: here it is when the picker opens again
+ * or another button is used.
+ */
+let before: Theme | undefined;
 let spreading: Animation | undefined;
 
 function readColor() {
@@ -52,7 +59,10 @@ function paint(color: string) {
 function show(source?: Element) {
   mark();
   // The sky of Lucas's game comes first until the run ends.
-  if (root.classList.contains("sky")) return;
+  if (root.classList.contains("sky")) {
+    if (undo) undo.disabled = false;
+    return;
+  }
   if (source && !reducedMotion.matches && color() !== readColor())
     spread(color(), source);
   paint(color());
@@ -105,6 +115,7 @@ function spread(color: string, source: Element) {
 }
 
 function choose(theme: Theme, source?: Element) {
+  before = undefined;
   const isNew = JSON.stringify({ theme }) !== JSON.stringify(current);
   if (isNew) history.push(current);
   // The game may have left its sky on the page: any color can replace it.
@@ -133,6 +144,7 @@ surprise?.addEventListener("click", () => {
 });
 
 undo?.addEventListener("click", () => {
+  before = undefined;
   // After a run of Lucas, the first thing to undo is his sky.
   const look = readColor() === color() ? history.pop() : current;
   if (look) change(look, undo);
@@ -140,18 +152,14 @@ undo?.addEventListener("click", () => {
   if (undo.disabled) surprise?.focus({ preventScroll: true });
 });
 
-// Dragging inside the browser's picker reports every color on the way. Each
-// one replaces the last, so passing by the other mode leaves nothing behind.
-let before: Theme | undefined;
 own?.addEventListener("input", () => {
   const theme = withColor(before ?? current.theme, own.value);
-  if (before) change({ theme });
-  else {
-    before = current.theme;
-    choose(theme);
-  }
+  if (before) return change({ theme });
+  const start = current.theme;
+  choose(theme);
+  before = start;
 });
-own?.addEventListener("change", () => {
+own?.addEventListener("click", () => {
   before = undefined;
 });
 
