@@ -1,11 +1,12 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { contrastRatio } from "../src/lib/color";
+import { contrastRatio, iconOf, toneOf } from "../src/lib/theme-init";
 import {
   $,
   button,
   fakeBrowser,
   open,
+  setSystem,
   text,
   trackListeners,
 } from "./built-page";
@@ -15,6 +16,17 @@ let endPage = () => {};
 const root = () => document.documentElement;
 const color = (name = "--background-color") =>
   getComputedStyle(root()).getPropertyValue(name).trim();
+const icon = () => $("link[rel=icon]").getAttribute("href");
+/** The color a visitor would find on the next page. */
+const savedColor = () => {
+  const theme = JSON.parse(localStorage.getItem("theme") ?? "{}");
+  return theme[theme.mode];
+};
+const comeBack = () => {
+  const back = new Event("pageshow");
+  Object.assign(back, { persisted: true });
+  window.dispatchEvent(back);
+};
 const press = (
   key: string,
   target: EventTarget = document.body,
@@ -55,7 +67,7 @@ describe("colors", () => {
     expect(color("--color")).toBe("#ffffff");
     expect(button("Midnight").ariaPressed).toBe("true");
     expect(button("Sunflower").ariaPressed).toBe("false");
-    expect(localStorage.getItem("background-color")).toBe("#1d2b53");
+    expect(savedColor()).toBe("#1d2b53");
   });
 
   it("keeps surprises readable and undoes them one by one", async () => {
@@ -104,6 +116,215 @@ describe("colors", () => {
     localStorage.setItem("background-color", "#123456");
     document.dispatchEvent(new Event("prerenderingchange"));
     expect(color()).toBe("#123456");
+  });
+});
+
+describe("light, dark or system", () => {
+  const start = async (path = "/", file?: string) => {
+    open(path, file);
+    await import("../src/scripts/colors");
+  };
+  const pressed = () =>
+    ["Light", "Dark", "System"].filter(
+      (name) => button(name).ariaPressed === "true",
+    );
+  const offered = () =>
+    [...document.querySelectorAll<HTMLElement>(".swatch")]
+      .filter((swatch) => !swatch.hidden)
+      .map((swatch) => toneOf(swatch.dataset.color ?? ""));
+  const pick = (...colors: string[]) => {
+    const own = $<HTMLInputElement>("#own-color");
+    for (const value of colors) {
+      own.value = value;
+      own.dispatchEvent(new Event("input"));
+    }
+    own.dispatchEvent(new Event("change"));
+  };
+
+  it.each([
+    ["light", "#f5ce4d"],
+    ["dark", "#1d2b53"],
+  ] as const)("starts like a computer in %s mode", async (tone, first) => {
+    setSystem(tone);
+    await start();
+    expect(color()).toBe(first);
+    expect(pressed()).toEqual(["System"]);
+    expect(offered()).toEqual(Array(8).fill(tone));
+  });
+
+  it("remembers a color for each mode", async () => {
+    await start();
+    button("Lilac").click();
+    expect(pressed()).toEqual(["System"]);
+    button("Dark").click();
+    expect(color()).toBe("#1d2b53");
+    expect(offered()).toEqual(Array(8).fill("dark"));
+    button("Forest").click();
+    button("Light").click();
+    expect(color()).toBe("#c9b8ff");
+    expect(offered()).toEqual(Array(8).fill("light"));
+    button("Dark").click();
+    expect(color()).toBe("#1f4d3a");
+    expect(pressed()).toEqual(["Dark"]);
+    expect(JSON.parse(localStorage.getItem("theme") ?? "")).toEqual({
+      mode: "dark",
+      light: "#c9b8ff",
+      dark: "#1f4d3a",
+    });
+  });
+
+  it("changes with the computer, but only in system", async () => {
+    await start();
+    setSystem("dark");
+    expect(color()).toBe("#1d2b53");
+    expect(color("--color")).toBe("#ffffff");
+    expect(root().style.getPropertyValue("color-scheme")).toBe("dark");
+    expect(offered()).toEqual(Array(8).fill("dark"));
+    button("Light").click();
+    expect(color()).toBe("#f5ce4d");
+    setSystem("light");
+    setSystem("dark");
+    expect(color()).toBe("#f5ce4d");
+  });
+
+  it("only surprises with colors of the mode", async () => {
+    await start();
+    button("Dark").click();
+    for (let i = 0; i < 20; i++) {
+      button("🎲 Surprise me").click();
+      expect(toneOf(color())).toBe("dark");
+    }
+    expect(pressed()).toEqual(["Dark"]);
+  });
+
+  it("follows an own color to the other mode, and undoes both", async () => {
+    await start();
+    button("Light").click();
+    pick("#1f4d3a");
+    expect(pressed()).toEqual(["Dark"]);
+    expect(color()).toBe("#1f4d3a");
+    button("Undo").click();
+    expect(pressed()).toEqual(["Light"]);
+    expect(color()).toBe("#f5ce4d");
+  });
+
+  it("stays in system when an own color crosses the modes and returns", async () => {
+    await start();
+    pick("#c9b8ff", "#1f4d3a", "#8fd0f0");
+    expect(pressed()).toEqual(["System"]);
+    expect(color()).toBe("#8fd0f0");
+    button("Dark").click();
+    expect(color()).toBe("#1d2b53"); // Only passing by saves nothing.
+    button("Undo").click();
+    button("Undo").click();
+    expect(color()).toBe("#f5ce4d");
+    expect(button("Undo").disabled).toBe(true);
+  });
+
+  // Safari sends a change with every color, and Firefox on a Mac only when its
+  // window closes, maybe long after the visitor went on with something else.
+  it("takes a drag as one step in Safari too", async () => {
+    await start();
+    button("Dark").click();
+    button("Forest").click();
+    button("System").click();
+    for (const value of ["#c9b8ff", "#1f1f3a", "#8fd0f0"]) pick(value);
+    expect(pressed()).toEqual(["System"]);
+    expect(color()).toBe("#8fd0f0");
+    button("Undo").click();
+    expect(color()).toBe("#f5ce4d");
+    button("Dark").click();
+    expect(color()).toBe("#1f4d3a");
+  });
+
+  it("starts a new step after another button, with the picker open", async () => {
+    await start();
+    const own = $<HTMLInputElement>("#own-color");
+    const drag = (value: string) => {
+      own.value = value;
+      own.dispatchEvent(new Event("input"));
+    };
+    drag("#c9b8ff");
+    button("Undo").click();
+    drag("#8fd0f0");
+    expect(button("Undo").disabled).toBe(false);
+    button("Dark").click();
+    button("Forest").click();
+    drag("#ffb48f");
+    button("Dark").click();
+    expect(color()).toBe("#1f4d3a");
+  });
+
+  it("starts a new step when the picker opens again", async () => {
+    await start();
+    const own = $<HTMLInputElement>("#own-color");
+    for (const value of ["#c9b8ff", "#8fd0f0"]) {
+      own.dispatchEvent(new Event("click"));
+      pick(value);
+    }
+    button("Undo").click();
+    expect(color()).toBe("#c9b8ff");
+  });
+
+  it("shows a mode chosen on another page when coming back", async () => {
+    await start();
+    localStorage.setItem(
+      "theme",
+      JSON.stringify({ mode: "dark", light: "#c9b8ff", dark: "#1f4d3a" }),
+    );
+    comeBack();
+    expect(pressed()).toEqual(["Dark"]);
+    expect(offered()).toEqual(Array(8).fill("dark"));
+    expect(icon()).toBe(iconOf("#1f4d3a"));
+  });
+
+  it("undoes to the color of the computer's mode", async () => {
+    await start();
+    button("Lilac").click();
+    setSystem("dark");
+    button("Undo").click();
+    expect(color()).toBe("#1d2b53");
+  });
+
+  it("gives the icon of the tab the color of the page", async () => {
+    await start();
+    expect(icon()).toBe(iconOf("#f5ce4d"));
+    button("Lilac").click();
+    expect(icon()).toBe(iconOf("#c9b8ff"));
+    button("Dark").click();
+    expect(icon()).toBe(iconOf("#1d2b53"));
+    button("Undo").click();
+    expect(icon()).toBe(iconOf("#c9b8ff"));
+    button("Undo").click();
+    setSystem("dark");
+    expect(icon()).toBe(iconOf("#1d2b53"));
+  });
+
+  it("keeps the choice when storage is blocked and the page comes back", async () => {
+    const blocked = () => {
+      throw new Error("blocked");
+    };
+    vi.stubGlobal("localStorage", { getItem: blocked, setItem: blocked });
+    await start();
+    button("Dark").click();
+    button("Forest").click();
+    comeBack();
+    expect(color()).toBe("#1f4d3a");
+    expect(pressed()).toEqual(["Dark"]);
+  });
+
+  it("leaves the color of the 404 alone until one is chosen", async () => {
+    await start("/nope", "dist/404.html");
+    expect(color()).toBe("#ff6347");
+    expect(icon()).toBe(iconOf("#ff6347"));
+    setSystem("dark");
+    comeBack();
+    expect(color()).toBe("#ff6347");
+    expect(offered()).toEqual(Array(8).fill("dark"));
+    button("Midnight").click();
+    expect(color()).toBe("#1d2b53");
+    button("Undo").click();
+    expect(color()).toBe("#ff6347");
   });
 });
 
@@ -248,7 +469,8 @@ describe("the sky of the game", () => {
     expect(color("--color")).toBe("#000000");
     finish();
     expect(color()).toBe(DAY);
-    expect(localStorage.getItem("background-color")).toBe("#1d2b53");
+    expect(localStorage.getItem("theme")).toBeNull();
+    expect(icon()).toBe(iconOf("#1d2b53"));
     expect(button("Midnight").ariaPressed).toBe("true");
   });
 
@@ -272,14 +494,8 @@ describe("the sky of the game", () => {
     vi.advanceTimersByTime(2_000);
     button("Sunflower").click();
     expect(color()).toBe(DAY);
-    expect(localStorage.getItem("background-color")).not.toBe("#1d2b53");
+    expect(savedColor()).toBe("#f5ce4d");
   });
-
-  const comeBack = () => {
-    const back = new Event("pageshow");
-    Object.assign(back, { persisted: true });
-    window.dispatchEvent(back);
-  };
 
   it.each(["#1d2b53", ""])(
     "shows the own color (%s) again when coming back to the page",
@@ -304,12 +520,25 @@ describe("the sky of the game", () => {
     expect(color()).toBe(DAY);
   });
 
+  it("goes on when the computer changes mode, which shows afterwards", async () => {
+    await start("");
+    press(" ");
+    vi.advanceTimersByTime(1_800);
+    setSystem("dark");
+    expect(color()).toBe(DAY);
+    expect(button("Undo").disabled).toBe(false);
+    vi.advanceTimersByTime(100);
+    expect(color()).toBe(DAY);
+    comeBack();
+    expect(color()).toBe("#1d2b53");
+  });
+
   it("saves a chosen color that looks just like the sky", async () => {
     await start();
     press(" ");
     finish();
     button("Sky").click();
-    expect(localStorage.getItem("background-color")).toBe(DAY);
+    expect(savedColor()).toBe(DAY);
     expect(button("Sky").ariaPressed).toBe("true");
     button("Undo").click();
     expect(color()).toBe("#1d2b53");

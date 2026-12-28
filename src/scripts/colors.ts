@@ -1,47 +1,81 @@
-import { randomColor, readableText } from "../lib/color";
-import { applySavedTheme } from "../lib/theme-init";
+import { randomColor } from "../lib/color";
+import type { Mode, Theme } from "../lib/theme-init";
+
+const { activeTone, savedTheme, showIcon, toneOf, withColor } = window.theme;
+
+interface Look {
+  theme: Theme;
+  /** The color of a page that has its own, until the visitor chooses one. */
+  fixed?: string;
+}
 
 const root = document.documentElement;
 const undo = document.querySelector<HTMLButtonElement>("#undo");
 const own = document.querySelector<HTMLInputElement>("#own-color");
+const modes = document.querySelectorAll<HTMLElement>("[data-mode]");
 const swatches = document.querySelectorAll<HTMLElement>(".swatch");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
-let current = readColor();
-const history: string[] = [];
+let current: Look = { theme: savedTheme() };
+if ("fixedTheme" in root.dataset) current.fixed = readColor();
+const history: Look[] = [];
+/**
+ * The theme when a drag in the browser's color picker began. Every color on the
+ * way replaces the last, so passing by the other mode leaves nothing behind.
+ * Browsers disagree on when a drag ends: here it is when the picker opens again
+ * or another button is used.
+ */
+let before: Theme | undefined;
 let spreading: Animation | undefined;
 
 function readColor() {
   return getComputedStyle(root).getPropertyValue("--background-color").trim();
 }
 
-/** Shows which color is in use. */
+const tone = () => activeTone(current.theme);
+/** The color of the page. The sky of Lucas's game may cover it. */
+const color = () => current.fixed ?? current.theme[tone()];
+
+/** Shows what is in use, and offers the colors that go with it. */
 function mark() {
-  for (const swatch of swatches)
-    swatch.ariaPressed = String(swatch.dataset.color === current);
-  if (own) own.value = current;
+  for (const button of modes)
+    button.ariaPressed = String(button.dataset.mode === current.theme.mode);
+  for (const swatch of swatches) {
+    const { color: offered = "" } = swatch.dataset;
+    swatch.hidden = toneOf(offered) !== tone();
+    swatch.ariaPressed = String(offered === color());
+  }
+  showIcon(color());
+  if (own) own.value = color();
   if (undo) undo.disabled = history.length === 0;
 }
 
 function paint(color: string) {
-  root.style.setProperty("--background-color", color);
-  root.style.setProperty("--color", readableText(color));
+  window.theme.paint(color);
   document.dispatchEvent(new Event("themechange"));
 }
 
-/** Changes the color, spreading it from `source` when there is one. */
-function change(color: string, source?: Element) {
-  current = color;
-  try {
-    localStorage.setItem("background-color", color);
-  } catch {
-    // Storage is blocked: the color lasts until the next page.
-  }
+/** Shows the current look, spreading it from `source` when there is one. */
+function show(source?: Element) {
   mark();
   // The sky of Lucas's game comes first until the run ends.
-  if (root.classList.contains("sky")) return;
-  if (source && !reducedMotion.matches) spread(color, source);
-  paint(color);
+  if (root.classList.contains("sky")) {
+    if (undo) undo.disabled = false;
+    return;
+  }
+  if (source && !reducedMotion.matches && color() !== readColor())
+    spread(color(), source);
+  paint(color());
+}
+
+function change(look: Look, source?: Element) {
+  current = look;
+  try {
+    localStorage.setItem("theme", JSON.stringify(look.theme));
+  } catch {
+    // Storage is blocked: the look lasts until the next page.
+  }
+  show(source);
 }
 
 /**
@@ -80,48 +114,60 @@ function spread(color: string, source: Element) {
   };
 }
 
-function choose(color: string, source?: Element) {
+function choose(theme: Theme, source?: Element) {
+  before = undefined;
+  const isNew = JSON.stringify({ theme }) !== JSON.stringify(current);
+  if (isNew) history.push(current);
   // The game may have left its sky on the page: any color can replace it.
-  if (color === current && color === readColor()) return;
-  if (color !== current) history.push(current);
-  change(color, source);
+  else if (color() === readColor()) return;
+  change({ theme }, source);
 }
+
+for (const button of modes)
+  button.addEventListener("click", () =>
+    choose({ ...current.theme, mode: button.dataset.mode as Mode }, button),
+  );
+
+const chooseColor = (color: string, source: Element) =>
+  choose(withColor(current.theme, color), source);
 
 for (const swatch of swatches)
   swatch.addEventListener("click", () =>
-    choose(swatch.dataset.color ?? current, swatch),
+    chooseColor(swatch.dataset.color ?? color(), swatch),
   );
 
 const surprise = document.querySelector<HTMLElement>("#surprise");
-surprise?.addEventListener("click", () => choose(randomColor(), surprise));
+surprise?.addEventListener("click", () => {
+  let color = randomColor();
+  while (toneOf(color) !== tone()) color = randomColor();
+  chooseColor(color, surprise);
+});
 
 undo?.addEventListener("click", () => {
+  before = undefined;
   // After a run of Lucas, the first thing to undo is his sky.
-  const color = readColor() === current ? history.pop() : current;
-  if (color) change(color, undo);
+  const look = readColor() === color() ? history.pop() : current;
+  if (look) change(look, undo);
   // A disabled button loses the focus: hand it to the closest one.
   if (undo.disabled) surprise?.focus({ preventScroll: true });
 });
 
-// Dragging inside the browser's picker reports every color on the way.
-let dragging = false;
 own?.addEventListener("input", () => {
-  if (dragging) change(own.value);
-  else choose(own.value);
-  dragging = true;
+  const theme = withColor(before ?? current.theme, own.value);
+  if (before) return change({ theme });
+  const start = current.theme;
+  choose(theme);
+  before = start;
 });
-own?.addEventListener("change", () => {
-  dragging = false;
+own?.addEventListener("click", () => {
+  before = undefined;
 });
 
-/** Catches up with a color chosen on another page while this one waited. */
+/** Catches up with a theme chosen on another page while this one waited. */
 function refresh() {
-  if ("fixedTheme" in root.dataset) return;
-  paint(current); // For when nothing is saved.
-  applySavedTheme();
-  current = readColor();
+  current = { ...current, theme: savedTheme(current.theme) };
   mark();
-  document.dispatchEvent(new Event("themechange"));
+  paint(color());
 }
 
 // Painted, but neither chosen nor saved.
@@ -129,6 +175,9 @@ document.addEventListener("sky", (event) => {
   paint((event as CustomEvent<string>).detail);
   if (undo) undo.disabled = false;
 });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () =>
+  show(),
+);
 document.addEventListener("prerenderingchange", refresh);
 window.addEventListener("pageshow", (event) => {
   if (event.persisted) refresh();

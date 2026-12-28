@@ -3,8 +3,7 @@ import { Font } from "astro:assets";
 import SiteHeader from "../components/SiteHeader.astro";
 import TitleBlock from "../components/TitleBlock.astro";
 import { profile } from "../data/profile";
-import { readableText } from "../lib/color";
-import { applySavedTheme } from "../lib/theme-init";
+import { iconOf, readableText, themeScript, toneOf } from "../lib/theme-init";
 import "../styles/global.css";
 
 interface Props {
@@ -35,7 +34,7 @@ const url = new URL(Astro.url.pathname, Astro.site).href;
 const imageUrl = new URL(image, Astro.site).href;
 const fixedTheme =
   background &&
-  `--background-color:${background};--color:${readableText(background)}`;
+  `--background-color:${background};--color:${readableText(background)};color-scheme:${toneOf(background)}`;
 
 // Chromium prepares the next page while a link is hovered. Others ignore it.
 const speculationRules = JSON.stringify({
@@ -54,7 +53,11 @@ const speculationRules = JSON.stringify({
     <meta name="author" content={profile.name} />
     {noindex && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={url} />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href={background ? iconOf(background) : "/favicon.svg"}
+    />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={profile.name} />
     <meta property="og:title" content={title} />
@@ -62,11 +65,7 @@ const speculationRules = JSON.stringify({
     <meta property="og:url" content={url} />
     <meta property="og:image" content={imageUrl} />
     <meta name="twitter:card" content="summary_large_image" />
-    {
-      !background && (
-        <script is:inline set:html={`(${applySavedTheme.toString()})()`} />
-      )
-    }
+    <script is:inline set:html={themeScript} />
     <script is:inline type="speculationrules" set:html={speculationRules} />
   </head>
   <body>

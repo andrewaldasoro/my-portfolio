@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { readableText } from "./color";
 import { blend, DAY, skyAt } from "./sky";
+import { readableText } from "./theme-init";
 
 const channels = (color: string) =>
   [1, 3, 5].map((i) => Number.parseInt(color.slice(i, i + 2), 16));
