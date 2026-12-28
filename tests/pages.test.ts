@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { profile } from "../src/data/profile";
 import { projects } from "../src/data/projects";
+import { iconOf } from "../src/lib/theme-init";
 import { numberFigures } from "../src/lib/timeline";
 import { $, isBuilt, open, spoken, text } from "./built-page";
 
@@ -264,4 +265,12 @@ describe("font", () => {
     const fonts = document.querySelectorAll("link[rel=preload][as=font]");
     expect(fonts).toHaveLength(1);
   });
+});
+
+it.each([
+  ["/404/", iconOf("#ff6347")],
+  ["/offline/", iconOf("#a9c1cf")],
+])("%s has an icon in its own color", (path, icon) => {
+  open(path);
+  expect($("link[rel=icon]").getAttribute("href")).toBe(icon);
 });
