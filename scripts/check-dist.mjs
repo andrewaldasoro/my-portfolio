@@ -1,9 +1,10 @@
 // Fails the build when a generated page is incomplete or too heavy.
-import { existsSync, globSync, readFileSync } from "node:fs";
+import { existsSync, globSync, readFileSync, statSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 
 const dir = process.argv[2] ?? "dist";
 const MAX_JS = 10_000; // bytes, compressed, per page
+const MAX_FONTS = 16_000; // bytes, all together
 
 const required = {
   title: /<title>[^<]+<\/title>/,
@@ -50,6 +51,13 @@ for (const page of pages) {
     problems.push(`${page} has ${size} bytes of JavaScript, over ${MAX_JS}`);
   largest = Math.max(largest, size);
 }
+
+const fonts = globSync(`${dir}/_astro/fonts/*`).reduce(
+  (total, file) => total + statSync(file).size,
+  0,
+);
+if (fonts > MAX_FONTS)
+  problems.push(`${fonts} bytes of fonts, over ${MAX_FONTS}`);
 
 if (problems.length > 0) {
   console.error(problems.join("\n"));

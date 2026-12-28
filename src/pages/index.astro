@@ -88,7 +88,7 @@ const featured = [...figures].flatMap(([slug, figure]) => {
     white-space: nowrap;
   }
 
-  /* Starts on the baseline and moves up by a height of the visitor's font.
+  /* Starts on the baseline and moves up by a height of the font.
      Only a transform is exact: the edges of a box are rounded to whole pixels,
      which shows when a phone zooms in. */
   .guide {
@@ -99,7 +99,7 @@ const featured = [...figures].flatMap(([slug, figure]) => {
   }
 
   .guide.cap {
-    transform: translateY(-0.72em);
+    transform: translateY(-0.727em);
   }
 
   /* Two values in one rule would be merged into the last one. */

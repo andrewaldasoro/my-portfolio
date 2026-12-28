@@ -1,7 +1,8 @@
 // Shows /offline/ when a page cannot load, and keeps the hidden game available. Everything else uses the network.
 // `VERSION` is added by src/pages/sw.js.ts.
 const CACHE = `offline-${VERSION}`;
-const FILES = /\/(?:_astro\/[\w.-]+\.js|icons\.svg|favicon\.svg)/g;
+const FILES =
+  /\/(?:_astro\/(?:fonts\/)?[\w.-]+\.(?:js|woff2)|icons\.svg|favicon\.svg)/g;
 // Servers may vary the response by headers that do not matter here.
 const ANY = { ignoreVary: true };
 
