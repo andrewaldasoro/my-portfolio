@@ -1,20 +1,37 @@
-<div class="game">
-  <dl>
-    <div><dt>Score</dt><dd id="points">0</dd></div>
-    <div><dt>Best</dt><dd id="best">0</dd></div>
-  </dl>
-  <button type="button" id="runner" data-phase="ready">
-    <canvas aria-hidden="true"></canvas>
-    <span class="label">Play with Lucas: press Space or tap</span>
-  </button>
-  <div class="controls">
-    <button type="button" id="jump"><span aria-hidden="true">↑</span> Jump</button>
-    <button type="button" id="duck"><span aria-hidden="true">↓</span> Duck</button>
+<div id="game">
+  <div class="game">
+    <dl>
+      <div><dt>Score</dt><dd id="points">0</dd></div>
+      <div><dt>Best</dt><dd id="best">0</dd></div>
+    </dl>
+    <button type="button" id="runner" data-phase="ready">
+      <canvas aria-hidden="true"></canvas>
+      <span class="label">Play with Lucas: press Space or tap</span>
+    </button>
+    <div class="controls">
+      <button type="button" id="jump"><span aria-hidden="true">↑</span> Jump</button>
+      <button type="button" id="duck"><span aria-hidden="true">↓</span> Duck</button>
+    </div>
+    <button type="button" id="full">
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <path class="open" d="M1 6V1h5M10 1h5v5M15 10v5h-5M6 15H1v-5" />
+        <path class="close" d="M2 2l12 12M14 2L2 14" />
+      </svg>
+      <span>Full screen</span>
+    </button>
+  </div>
+  <div class="message">
+    <p id="result" role="status"></p>
+    <p class="hint">Turn your phone to see further</p>
   </div>
 </div>
-<p id="result" role="status"></p>
 
 <style>
+  #game {
+    display: grid;
+    gap: 1.5rem;
+  }
+
   .game {
     border: 1px solid var(--color);
     background: var(--background-color);
@@ -70,7 +87,8 @@
     border-top: 1px solid var(--color);
   }
 
-  .controls button {
+  .controls button,
+  #full {
     min-height: 3.25rem;
     border: 0;
     background: var(--background-color);
@@ -81,7 +99,7 @@
     -webkit-touch-callout: none;
   }
 
-  :global(.spreading) :is(.game, .controls button) {
+  :global(.spreading) :is(.game, .controls button, #full) {
     background: none;
   }
 
@@ -89,12 +107,14 @@
     border-left: 1px solid var(--color);
   }
 
-  .controls button:active {
+  .controls button:active,
+  #full:active {
     background: var(--color);
     color: var(--background-color);
   }
 
-  .controls button:focus-visible {
+  .controls button:focus-visible,
+  #full:focus-visible {
     outline-offset: -6px;
   }
 
@@ -103,9 +123,153 @@
     font-size: 1.25rem;
     font-weight: 600;
   }
+
+  /* Only touch screens get the button: elsewhere the page has room. */
+  #full,
+  .close,
+  .hint {
+    display: none;
+  }
+
+  @media (hover: none) and (pointer: coarse) {
+    #full {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      width: 100%;
+      border-top: 1px solid var(--color);
+    }
+  }
+
+  svg {
+    width: 1rem;
+    height: 1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+  }
+
+  /* Also the whole screen where the browser cannot hide its own bars. */
+  .full {
+    position: fixed;
+    inset: 0;
+    z-index: 5;
+    height: 100dvh;
+    background: var(--background-color);
+    touch-action: none;
+  }
+
+  .full .game {
+    display: grid;
+    grid-template: "scene" minmax(0, 1fr) "controls" auto / minmax(0, 1fr);
+    height: 100%;
+    border: 0;
+  }
+
+  .full #runner {
+    grid-area: scene;
+    grid-template-rows: minmax(0, 1fr) auto;
+    min-height: 0;
+    touch-action: none;
+  }
+
+  .full canvas {
+    height: 100%;
+    min-height: 0;
+  }
+
+  .full .controls {
+    grid-area: controls;
+  }
+
+  .full .controls button {
+    min-height: 5.5rem;
+  }
+
+  .full #full {
+    grid-area: scene;
+    place-self: start end;
+    width: 3.5rem;
+    min-height: 3.5rem;
+    border: 0;
+    background: none;
+    color: var(--color);
+  }
+
+  .full #full span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .full .open {
+    display: none;
+  }
+
+  .full .close {
+    display: inline;
+  }
+
+  /* Over the sky, and never in the way of a tap. */
+  .full .message {
+    position: absolute;
+    top: 4.75rem;
+    left: 50%;
+    width: max-content;
+    max-width: calc(100% - 2rem);
+    translate: -50%;
+    background: var(--background-color);
+    text-align: center;
+    pointer-events: none;
+  }
+
+  .full #result {
+    min-height: 0;
+    font-size: 1.125rem;
+  }
+
+  .full .message:has(#result:not(:empty)) {
+    border: 1px solid var(--color);
+    padding: 0.4rem 0.9rem;
+    text-wrap: balance;
+  }
+
+  /* Sideways there is no height to spare: the buttons go under the thumbs. */
+  @media (orientation: landscape) {
+    .full .game {
+      grid-template: "jump scene duck" minmax(0, 1fr) / 5.5rem minmax(0, 1fr) 5.5rem;
+    }
+
+    .full .controls {
+      display: contents;
+    }
+
+    .full #jump {
+      grid-area: jump;
+      border-right: 1px solid var(--color);
+    }
+
+    .full #duck {
+      grid-area: duck;
+    }
+  }
+
+  @media (orientation: portrait) and (max-width: 600px) {
+    .full:not(:has([data-phase="running"])) .hint {
+      display: block;
+    }
+  }
 </style>
 
 <style is:global>
+  html:has(.full) {
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
   /* As a real color it can fade. Otherwise all the text and lines of the page
      flip between black and white in one frame, which looks like a jump. */
   @property --color {

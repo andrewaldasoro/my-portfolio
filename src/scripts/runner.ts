@@ -24,6 +24,8 @@ const button = document.querySelector<HTMLButtonElement>("#runner");
 const canvas = button?.querySelector("canvas");
 const label = button?.querySelector<HTMLElement>(".label");
 const jumpButton = document.querySelector<HTMLButtonElement>("#jump");
+const fullButton = document.querySelector<HTMLButtonElement>("#full");
+const box = document.querySelector<HTMLElement>("#game");
 const duckButton = document.querySelector<HTMLButtonElement>("#duck");
 const result = document.querySelector<HTMLElement>("#result");
 const pointsText = document.querySelector<HTMLElement>("#points");
@@ -37,6 +39,8 @@ if (
   label &&
   jumpButton &&
   duckButton &&
+  fullButton &&
+  box &&
   result &&
   pointsText &&
   bestText
@@ -55,6 +59,7 @@ if (
   const root = document.documentElement;
   const pageColor = (name: string) =>
     getComputedStyle(root).getPropertyValue(name).trim();
+  const isFull = () => box.classList.contains("full");
   const morning = () => Math.min(game.seconds / MORNING, 1);
 
   /** Asks for the page in the color of the sky. The visitor's stays saved. */
@@ -67,9 +72,11 @@ if (
   const draw = (now: number) => {
     const { clientWidth: width, clientHeight: height } = canvas;
     const ratio = devicePixelRatio;
-    if (canvas.width !== Math.round(width * ratio)) {
-      canvas.width = Math.round(width * ratio);
-      canvas.height = Math.round(height * ratio);
+    const across = Math.round(width * ratio);
+    const down = Math.round(height * ratio);
+    if (canvas.width !== across || canvas.height !== down) {
+      canvas.width = across;
+      canvas.height = down;
     }
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     ctx.clearRect(0, 0, width, height);
@@ -134,10 +141,14 @@ if (
       points >= 100 &&
       points % 100 < 12 &&
       Math.floor(now / 200) % 2 === 1;
-    drawScore(ctx, "SCORE", points, 16, "left", blink);
+    // In full screen, the button to close it takes the corner.
+    const right = width - (isFull() ? 64 : 16);
+    // Both numbers must fit side by side on the narrowest phones.
+    const size = right < 304 ? 2.5 : 3;
+    drawScore(ctx, "SCORE", points, 16, "left", size, blink);
     const record = target > 0 && points > target;
     const label = record ? "NEW BEST" : "BEST";
-    drawScore(ctx, label, Math.max(best, points), width - 16, "right", false);
+    drawScore(ctx, label, Math.max(best, points), right, "right", size, false);
 
     if (pointsText.textContent !== String(points))
       pointsText.textContent = String(points);
@@ -216,6 +227,42 @@ if (
       if (event.detail === 0) press();
     });
   }
+
+  /** Where the page was before the game filled it. */
+  let scrolled = 0;
+  /** Fills the page. The browser hides its own bars where it can. */
+  const setFull = (full: boolean) => {
+    if (full === isFull()) return;
+    if (full) scrolled = scrollY;
+    box.classList.toggle("full", full);
+    const name = fullButton.querySelector("span");
+    if (name) name.textContent = full ? "Close full screen" : "Full screen";
+    // What is behind the game cannot be seen, so nothing should reach it.
+    for (let el: Element = box; el !== document.body; ) {
+      const parent = el.parentElement;
+      if (!parent) break;
+      for (const other of parent.children)
+        if (other !== el && other instanceof HTMLElement) other.inert = full;
+      el = parent;
+    }
+    if (full) return;
+    scrollTo(0, scrolled);
+    // Leaving ends the run: the next frame counts its score.
+    if (game.phase === "running") game.phase = "over";
+  };
+  fullButton.addEventListener("click", () => {
+    if (document.fullscreenElement) {
+      document.exitFullscreen(); // Then the event below closes the game.
+      return;
+    }
+    setFull(!isFull());
+    // iPhones only allow it for videos, and any browser may refuse.
+    if (isFull()) box.requestFullscreen?.().catch(() => {});
+  });
+  // Phones have their own ways to leave.
+  document.addEventListener("fullscreenchange", () =>
+    setFull(document.fullscreenElement === box),
+  );
 
   // Low for as long as the finger stays down, wherever it slides.
   let finger: number | undefined;
@@ -317,7 +364,7 @@ function drawSky(
       const star = i % 4 === 0 ? 3 : 2;
       ctx.fillRect(
         Math.round(((i * 0.618) % 1) * width),
-        Math.round(66 + ((i * i * 0.271) % 1) * 90),
+        Math.round(66 + ((i * i * 0.271) % 1) * (ground - 146)),
         star,
         star,
       );
@@ -401,6 +448,7 @@ function drawScore(
   points: number,
   x: number,
   align: "left" | "right",
+  size: number,
   hidden: boolean,
 ) {
   const write = (text: string, bottom: number, dot: number, faint = 0) => {
@@ -422,8 +470,6 @@ function drawScore(
     drawDots(ctx, solid, {}, left + split * dot, bottom, dot);
   };
   write(label, 28, 2);
-  // Both numbers must fit side by side on the narrowest phones.
-  const size = ctx.canvas.clientWidth < 320 ? 2.5 : 3;
   const digits = String(points);
   const zeros = Math.max(5 - digits.length, 0);
   if (!hidden) write("0".repeat(zeros) + digits, 56, size, zeros);

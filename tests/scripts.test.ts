@@ -554,6 +554,92 @@ describe("the sky of the game", () => {
   });
 });
 
+describe("the game in full screen", () => {
+  const start = async () => {
+    vi.useFakeTimers();
+    open("/lucas/");
+    await import("../src/scripts/runner");
+  };
+  const isFull = () => $("#game").classList.contains("full");
+  const phase = () => $("#runner").dataset.phase;
+  /** What the browser reports after entering or leaving full screen. */
+  const report = (element: Element | null) => {
+    vi.spyOn(document, "fullscreenElement", "get").mockReturnValue(element);
+    document.dispatchEvent(new Event("fullscreenchange"));
+  };
+
+  beforeEach(() => {
+    Object.defineProperty(document, "fullscreenElement", {
+      configurable: true,
+      get: () => null,
+    });
+  });
+
+  it("opens only with its button, and closes with the same one", async () => {
+    await start();
+    press(" ");
+    expect(isFull()).toBe(false);
+    button("Full screen").click();
+    expect(isFull()).toBe(true);
+    // Nothing behind the game can be reached.
+    expect($("header").inert).toBe(true);
+    expect($("h1").inert).toBe(true);
+    expect($("#game").closest("[inert]")).toBeNull();
+    button("Close full screen").click();
+    expect(isFull()).toBe(false);
+    expect(document.querySelector("[inert]")).toBeNull();
+    expect(button("Full screen")).toBeTruthy();
+  });
+
+  it("fills the page when the browser has no full screen or refuses it", async () => {
+    await start();
+    const game = $("#game");
+    Object.assign(game, { requestFullscreen: undefined });
+    button("Full screen").click();
+    expect(isFull()).toBe(true);
+    button("Close full screen").click();
+    const refuse = vi.fn(() => Promise.reject(new Error("refused")));
+    Object.assign(game, { requestFullscreen: refuse });
+    button("Full screen").click();
+    await Promise.resolve();
+    expect(refuse).toHaveBeenCalledOnce();
+    expect(isFull()).toBe(true);
+  });
+
+  it("closes when the phone leaves full screen by itself", async () => {
+    await start();
+    button("Full screen").click();
+    report($("#game"));
+    expect(isFull()).toBe(true);
+    report(null);
+    expect(isFull()).toBe(false);
+  });
+
+  it("ends the run when closed, and its score counts", async () => {
+    await start();
+    button("Full screen").click();
+    press(" ");
+    vi.advanceTimersByTime(1_500);
+    expect(phase()).toBe("running");
+    button("Close full screen").click();
+    vi.advanceTimersByTime(50);
+    expect(phase()).toBe("over");
+    expect(Number(localStorage.getItem("lucas-best"))).toBeGreaterThan(5);
+    expect(text($("#result"))).toContain("Good boy, Lucas!");
+  });
+
+  it("stays open after losing, to play again", async () => {
+    await start();
+    button("Full screen").click();
+    press(" ");
+    vi.advanceTimersByTime(8_000);
+    expect(phase()).toBe("over");
+    expect(isFull()).toBe(true);
+    press(" ");
+    expect(phase()).toBe("running");
+  });
+});
+
 describe("the 404", () => {
   it.each([
     ["/nope", "/nope"],
