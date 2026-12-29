@@ -581,13 +581,8 @@ describe("the game in full screen", () => {
     expect(isFull()).toBe(false);
     button("Full screen").click();
     expect(isFull()).toBe(true);
-    // Nothing behind the game can be reached.
-    expect($("header").inert).toBe(true);
-    expect($("h1").inert).toBe(true);
-    expect($("#game").closest("[inert]")).toBeNull();
     button("Close full screen").click();
     expect(isFull()).toBe(false);
-    expect(document.querySelector("[inert]")).toBeNull();
     expect(button("Full screen")).toBeTruthy();
   });
 

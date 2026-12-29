@@ -105,6 +105,9 @@ test.describe("on a phone", () => {
     await expect(hint).toBeHidden();
     await page.evaluate(() => scrollTo(0, 120));
     await page.getByRole("button", { name: "Full screen" }).tap();
+    // Nothing behind the game can be reached.
+    await expect(page.getByRole("link")).toHaveCount(0);
+    await expect(page.getByRole("button")).toHaveCount(4);
 
     for (const [width, height] of [
       [390, 664],

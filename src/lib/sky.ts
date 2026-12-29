@@ -20,10 +20,9 @@ const HOURS = [
 /** A color on the way from one to another. */
 export function blend(from: string, to: string, share: number): string {
   const channel = (start: number) => {
-    const [a = 0, b = 0] = [from, to].map((color) =>
-      Number.parseInt(color.slice(start, start + 2), 16),
-    );
-    return Math.round(a + (b - a) * share)
+    const part = (color: string) =>
+      Number.parseInt(color.slice(start, start + 2), 16);
+    return Math.round(part(from) * (1 - share) + part(to) * share)
       .toString(16)
       .padStart(2, "0");
   };

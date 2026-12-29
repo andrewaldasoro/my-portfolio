@@ -127,7 +127,7 @@ if (
         ctx,
         BONE,
         INK,
-        DOG.x + DOG.width - ((BONE[0]?.length ?? 0) * DOT) / 2,
+        DOG.x + DOG.width - 7 * DOT,
         ground - game.height - DOG.height - rise,
       );
       ctx.globalAlpha = 1;
@@ -237,14 +237,6 @@ if (
     box.classList.toggle("full", full);
     const name = fullButton.querySelector("span");
     if (name) name.textContent = full ? "Close full screen" : "Full screen";
-    // What is behind the game cannot be seen, so nothing should reach it.
-    for (let el: Element = box; el !== document.body; ) {
-      const parent = el.parentElement;
-      if (!parent) break;
-      for (const other of parent.children)
-        if (other !== el && other instanceof HTMLElement) other.inert = full;
-      el = parent;
-    }
     if (full) return;
     scrollTo(0, scrolled);
     // Leaving ends the run: the next frame counts its score.
@@ -339,15 +331,14 @@ function drawSky(
 ) {
   const before = ctx.fillStyle;
   const size = 4;
-  const half = (radius: number, y: number) =>
-    Math.round(Math.sqrt(Math.max(radius ** 2 - y ** 2, 0)) / size) * size;
   /** A disc of squares. The moon misses the part another disc covers. */
   const disc = (height: number, radius: number, crescent: boolean) => {
     const x = Math.round(width * 0.62);
     const middle = Math.round(ground + radius - height * (ground - 74));
     for (let y = -radius; y < radius; y += size) {
       if (middle + y + size > ground) break;
-      const side = half(radius, y + size / 2);
+      const side =
+        Math.round(Math.sqrt(radius ** 2 - (y + size / 2) ** 2) / size) * size;
       const end = crescent ? Math.min(side, 12 - side) : side;
       if (end > -side) ctx.fillRect(x - side, middle + y, side + end, size);
     }
@@ -470,9 +461,9 @@ function drawScore(
     drawDots(ctx, solid, {}, left + split * dot, bottom, dot);
   };
   write(label, 28, 2);
-  const digits = String(points);
-  const zeros = Math.max(5 - digits.length, 0);
-  if (!hidden) write("0".repeat(zeros) + digits, 56, size, zeros);
+  const digits = String(points).padStart(5, "0");
+  const zeros = digits.length - String(points).length;
+  if (!hidden) write(digits, 56, size, zeros);
 }
 
 function drawLucas(

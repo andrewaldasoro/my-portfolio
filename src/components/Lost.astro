@@ -31,7 +31,7 @@ const { title, word, ink, useAddress = false, gravity } = Astro.props;
     <button type="button" id="stage-toggle" class="boxed">Knock it all down</button>
     <a href="/lucas/" id="stage-dog" aria-label="Play with Lucas" hidden>
       <svg viewBox="0 0 24 17" width="68" height="48" aria-hidden="true">
-        {portrait.map(({ color, path }) => <path fill={color} d={path} />)}
+        {portrait().map(({ color, path }) => <path fill={color} d={path} />)}
       </svg>
     </a>
   </div>

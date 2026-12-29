@@ -46,27 +46,24 @@ export type Kind = keyof typeof GROUND | "bird" | "flock";
 
 const onGround = (rows: readonly string[]) => ({
   y: 0,
-  width: (rows[0]?.length ?? 0) * DOT,
+  width: Math.max(...rows.map((row) => row.length)) * DOT,
   height: rows.length * DOT,
 });
+/** How far a flock reaches beyond one bird: across (0) or up (1). */
+const spread = (axis: 0 | 1) => Math.max(...FLOCK.map((at) => at[axis])) * DOT;
 const bird = { ...onGround(BIRD[0]), y: FLIGHT };
 
 export const KINDS: Record<Kind, { y: number; width: number; height: number }> =
   {
-    ball: onGround(BALL),
-    hydrant: onGround(HYDRANT),
-    bush: onGround(BUSH),
-    cat: onGround(CAT),
-    puddle: onGround(PUDDLE),
-    can: onGround(CAN),
-    fence: onGround(FENCE),
-    truck: onGround(TRUCK),
+    ...(Object.fromEntries(
+      Object.entries(GROUND).map(([kind, rows]) => [kind, onGround(rows)]),
+    ) as Record<keyof typeof GROUND, ReturnType<typeof onGround>>),
     bird,
     // Taller than the highest jump: the only way is under it.
     flock: {
       y: FLIGHT,
-      width: bird.width + Math.max(...FLOCK.map(([x]) => x)) * DOT,
-      height: bird.height + Math.max(...FLOCK.map(([, y]) => y)) * DOT,
+      width: bird.width + spread(0),
+      height: bird.height + spread(1),
     },
   };
 
