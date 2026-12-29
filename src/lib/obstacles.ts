@@ -1,4 +1,7 @@
-/** What Lucas meets on his way, as rows of dots. Letters are INK colors. */
+/**
+ * What Lucas meets on his way, as rows of dots. Letters are INK colors. Rows
+ * end at their last dot, to keep the page small.
+ */
 
 export const INK: Record<string, string> = {
   k: "#22140d", // outline
@@ -18,88 +21,88 @@ export const INK: Record<string, string> = {
 
 /** Floats up from Lucas every hundred points. */
 export const BONE = [
-  ".kkk......kkk.",
+  ".kkk......kkk",
   "kwwwk....kwwwk",
   "kwwwwkkkkwwwwk",
-  ".kwwwwwwwwwwk.",
+  ".kwwwwwwwwwwk",
   "kwwwwkkkkwwwwk",
   "kwwwk....kwwwk",
-  ".kkk......kkk.",
+  ".kkk......kkk",
 ];
 
 export const HYDRANT = [
-  "...kkkk...",
-  "..krrrrk..",
-  ".kkkkkkkk.",
-  "..krwrRk..",
-  "..krwrRk..",
+  "...kkkk",
+  "..krrrrk",
+  ".kkkkkkkk",
+  "..krwrRk",
+  "..krwrRk",
   "kkkrwrRkkk",
   "krrrwrrrRk",
   "krrrwrrrRk",
   "kkkrwrRkkk",
-  "..krwrRk..",
-  "..krwrRk..",
-  "..krrrRk..",
-  ".kkkkkkkk.",
-  ".krrrrrRk.",
-  ".kkkkkkkk.",
+  "..krwrRk",
+  "..krwrRk",
+  "..krrrRk",
+  ".kkkkkkkk",
+  ".krrrrrRk",
+  ".kkkkkkkk",
 ];
 
 export const BUSH = [
-  "......kkkk........",
-  "....kkggggkk.kk...",
-  "...kggghggggkggk..",
-  "..kgghgggggggghgk.",
-  ".kgggggGggrgggggk.",
+  "......kkkk",
+  "....kkggggkk.kk",
+  "...kggghggggkggk",
+  "..kgghgggggggghgk",
+  ".kgggggGggrgggggk",
   ".kghggggggggGggggk",
   "kggggrgggggggghggk",
   "kgGggggghggggggggk",
   "kggggGggggrggGgggk",
-  ".kGgggGgggGggggGk.",
-  "..kkkkkkkkkkkkkk..",
+  ".kGgggGgggGggggGk",
+  "..kkkkkkkkkkkkkk",
 ];
 
 export const CAT = [
-  "..k...k........",
-  ".kck.kck.......",
-  ".kcckcck....kk.",
-  ".kcccccck..kck.",
-  "kcyccycck..kck.",
-  "kccccccck..kck.",
-  "kcwwwccck..kck.",
-  ".kkccckkk..kck.",
-  "..kccccccckkck.",
-  "..kcccccccccck.",
-  "..kwccccccccck.",
-  "..kwcckcccccck.",
-  "..kwckkcccccck.",
-  "..kkkkkkkkkkkk.",
+  "..k...k",
+  ".kck.kck",
+  ".kcckcck....kk",
+  ".kcccccck..kck",
+  "kcyccycck..kck",
+  "kccccccck..kck",
+  "kcwwwccck..kck",
+  ".kkccckkk..kck",
+  "..kccccccckkck",
+  "..kcccccccccck",
+  "..kwccccccccck",
+  "..kwcckcccccck",
+  "..kwckkcccccck",
+  "..kkkkkkkkkkkk",
 ];
 
 /** A tennis ball somebody left behind. */
 export const BALL = [
-  "..kkkk..",
-  ".kywyyk.",
+  "..kkkk",
+  ".kywyyk",
   "kywyyyyk",
   "kwyyyywk",
   "kyyyywyk",
   "kyyywyyk",
-  ".kywyyk.",
-  "..kkkk..",
+  ".kywyyk",
+  "..kkkk",
 ];
 
 export const PUDDLE = [
-  "....kkkkkkkkkkkkkkkkkkkkkkkkkkkk....",
-  ".kkkbbbwwwwbbbbbbbbbbbbbbwwbbbbbkkk.",
+  "....kkkkkkkkkkkkkkkkkkkkkkkkkkkk",
+  ".kkkbbbwwwwbbbbbbbbbbbbbbwwbbbbbkkk",
   "kbbbbbbbbbbbbbwwwwwwbbbbbbbbbbbbbbbk",
-  ".kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.",
+  ".kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk",
 ];
 
-const RIBS = ".klcclcclccck.";
-const HOOP = ".kkkkkkkkkkkk.";
+const RIBS = ".klcclcclccck";
+const HOOP = ".kkkkkkkkkkkk";
 export const CAN = [
-  ".....kkkk.....",
-  "....k....k....",
+  ".....kkkk",
+  "....k....k",
   HOOP,
   "kllllllcccccck",
   "kkkkkkkkkkkkkk",
@@ -128,7 +131,7 @@ export const FENCE = [
 ].map((row) => row.repeat(6));
 
 export const TRUCK = [
-  "..........kkkkkkkkkkkkkkkkkkkkkkkkkkkkk.",
+  "..........kkkkkkkkkkkkkkkkkkkkkkkkkkkkk",
   ".........kwwwwwwwwwwwwwwwwwwwwwwwwwwwwwk",
   ".........kwwwwwwwwwwwwwwwwwwwwwwwwwwwwwk",
   ".....kkkkkwwwwwwwwwwwwwwwwwwwwwwwwwwwwwk",
@@ -150,34 +153,34 @@ export const TRUCK = [
   "kwwkkkkwwkwwwwwwwwwwwwwwwwwwkkkkkwwwwwwk",
   "kwkkkkkkwkwwwwwwwwwwwwwwwwwkkkkkkkwwwwwk",
   "kkkkcckkkkkkkkkkkkkkkkkkkkkkkcckkkkkkkkk",
-  "..kkcckk..................kkkcckkk......",
-  "..kkkkkk...................kkkkkk.......",
-  "...kkkk.....................kkkk........",
+  "..kkcckk..................kkkcckkk",
+  "..kkkkkk...................kkkkkk",
+  "...kkkk.....................kkkk",
 ];
 
 /** Two frames: wings up and wings down. */
 export const BIRD = [
   [
-    "......kk......",
-    ".....kbbk.....",
-    ".....kbbbk....",
-    "..kkkkbbbkk...",
+    "......kk",
+    ".....kbbk",
+    ".....kbbbk",
+    "..kkkkbbbkk",
     ".kbkwbbbbbbkkk",
     "okbbbbbbbbbbbk",
-    ".kkwwwwwwwkkk.",
-    "...kkkkkkk....",
-    "..............",
+    ".kkwwwwwwwkkk",
+    "...kkkkkkk",
+    "",
   ],
   [
-    "..............",
-    "..............",
-    "..kkkkkkkkk...",
+    "",
+    "",
+    "..kkkkkkkkk",
     ".kbkwbbbbbbkkk",
     "okbbbbbbbbbbbk",
-    ".kkwwbbbwwkkk.",
-    "...kkbbbkk....",
-    ".....kbbk.....",
-    "......kk......",
+    ".kkwwbbbwwkkk",
+    "...kkbbbkk",
+    ".....kbbk",
+    "......kk",
   ],
 ] as const;
 

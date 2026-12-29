@@ -114,8 +114,9 @@ function restore(): void {
   showIcon(color);
 }
 
+// Every page carries it, so it goes without its indentation.
 export const themeScript = `(() => {
 ${[luminance, readableText, iconOf, ...Object.values(shared), restore].join("\n")}
 window.theme = { ${Object.keys(shared)} };
 restore();
-})()`;
+})()`.replace(/\n\s+/g, "\n");

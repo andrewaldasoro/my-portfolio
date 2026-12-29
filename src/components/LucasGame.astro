@@ -270,6 +270,16 @@
     overscroll-behavior: none;
   }
 
+  /* What is behind the game is out of sight: this also keeps the keyboard and
+     screen readers away from it. */
+  html:has(.full) body {
+    visibility: hidden;
+  }
+
+  body .full {
+    visibility: visible;
+  }
+
   /* As a real color it can fade. Otherwise all the text and lines of the page
      flip between black and white in one frame, which looks like a jump. */
   @property --color {
