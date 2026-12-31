@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
-import { letterGrid } from "./letter-grid";
+import { profile } from "../data/profile";
+import { LETTERS, letterGrid } from "./letter-grid";
 
 it("centers as many letters as fit", () => {
   expect(letterGrid(300, 90, 30)).toEqual({
@@ -14,6 +15,10 @@ it("centers as many letters as fit", () => {
     startX: 20,
     startY: 20,
   });
+});
+
+it("uses the letters of the name, as the menu of colors says", () => {
+  expect(LETTERS).toBe(profile.name.toUpperCase().replace(" ", ""));
 });
 
 it("has no letters without space", () => {

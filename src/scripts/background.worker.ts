@@ -1,5 +1,5 @@
 /// <reference lib="webworker" />
-import { letterGrid } from "../lib/letter-grid";
+import { LETTERS, letterGrid } from "../lib/letter-grid";
 
 export type BackgroundMessage = {
   canvas?: OffscreenCanvas;
@@ -13,7 +13,6 @@ export type BackgroundMessage = {
   animate?: boolean;
 };
 
-const LETTERS = "KEVANRWLDSORCHVI";
 const SPACING = 30;
 const SIZE = 12;
 /** Enough for a slow fade, at half the cost of 60 frames per second. */
@@ -23,7 +22,7 @@ const FRAME_MS = 30;
 // per letter. Hashing its cell keeps each letter in place on every page.
 const VERTEX = `#version 300 es
 uniform vec2 viewport, start;
-uniform float ratio, time;
+uniform float ratio, time, shade;
 uniform int columns;
 out vec2 uv;
 out float alpha;
@@ -46,11 +45,13 @@ void main() {
 
   uv = vec2((float(random % ${LETTERS.length}u) + corner.x) / ${LETTERS.length}.0, corner.y);
   float phase = float((random >> 8) & 0xffffu) / 65535.0;
-  alpha = mix(0.1, 0.25, abs(fract(time + phase) * 2.0 - 1.0));
+  // White on dark stands out more than black on light.
+  float strongest = mix(0.2, 0.15, shade);
+  alpha = strongest * mix(0.5, 1.0, abs(fract(time + phase) * 2.0 - 1.0));
 }`;
 
 const FRAGMENT = `#version 300 es
-precision mediump float;
+precision highp float;
 uniform sampler2D atlas;
 uniform float shade;
 in vec2 uv;

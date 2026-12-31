@@ -1,5 +1,6 @@
 ---
 import { palette } from "../data/palette";
+import { profile } from "../data/profile";
 ---
 
 <button type="button" id="colors-button" popovertarget="colors" aria-label="Colors">
@@ -36,6 +37,10 @@ import { palette } from "../data/palette";
     <label>Your own<input type="color" id="own-color" /></label>
     <button type="button" id="undo" disabled>Undo</button>
   </div>
+  <details>
+    <summary>What are those letters?</summary>
+    <p>The ones in my name, {profile.name}, scrambled.</p>
+  </details>
 </div>
 
 <style>
@@ -169,5 +174,48 @@ import { palette } from "../data/palette";
 
   #undo:disabled {
     opacity: 0.45;
+  }
+
+  details {
+    border-top: 1px solid var(--color);
+    margin-bottom: -0.6rem;
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 2.75rem;
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary:hover {
+    text-decoration: underline 2px;
+    text-underline-offset: 0.2em;
+  }
+
+  /* A plus made of two lines, which becomes a minus. */
+  summary::after {
+    width: 0.8rem;
+    height: 0.8rem;
+    background:
+      linear-gradient(var(--color) 0 0) center / 100% 2px no-repeat,
+      linear-gradient(var(--color) 0 0) center / 2px 100% no-repeat;
+    content: "";
+  }
+
+  [open] summary::after {
+    background-size:
+      100% 2px,
+      0 0;
+  }
+
+  details p {
+    padding-bottom: 0.6rem;
+    font-weight: 400;
   }
 </style>

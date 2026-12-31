@@ -30,8 +30,8 @@ function start() {
   const shade = () => {
     // The color that was set: the computed one may still be fading.
     const { style } = document.documentElement;
-    // White letters behind black text and the reverse, so text stays readable.
-    return style.getPropertyValue("--color").trim() === "#ffffff" ? 0 : 1;
+    // Faint ink of the same color as the text, which shows on every background.
+    return style.getPropertyValue("--color").trim() === "#ffffff" ? 1 : 0;
   };
   const animate = () => !document.hidden && !reducedMotion.matches;
 
