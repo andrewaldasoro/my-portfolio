@@ -34,8 +34,11 @@ test("the dark mode is accessible, with its colors open", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
   for (const path of ["/projects/", "/format-text/", "/"]) {
     await page.goto(path);
-    if (path === "/")
+    if (path === "/") {
       await page.getByRole("button", { name: "Colors", exact: true }).click();
+      await page.getByText("What are those letters?").click();
+      await expect(page.getByText("scrambled")).toBeVisible();
+    }
     const { violations } = await new AxeBuilder({ page }).analyze();
     expect
       .soft(

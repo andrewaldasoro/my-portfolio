@@ -43,15 +43,17 @@ test("letters stay still with reduced motion", async ({ page }) => {
   expect((await letters(page)).sum).toBe(sum);
 });
 
-test("letters take the opposite color of the text", async ({ page }) => {
+test("letters take the color of the text", async ({ page }) => {
   await page.goto("/");
   await drawn(page);
-  expect((await letters(page)).color).toBeGreaterThan(240);
+  expect((await letters(page)).color).toBeLessThan(15);
   await page.evaluate(() => {
     document.documentElement.style.setProperty("--color", "#ffffff");
     document.dispatchEvent(new Event("themechange"));
   });
-  await expect.poll(async () => (await letters(page)).color).toBeLessThan(15);
+  await expect
+    .poll(async () => (await letters(page)).color)
+    .toBeGreaterThan(240);
 });
 
 test("letters follow the window size", async ({ page }) => {

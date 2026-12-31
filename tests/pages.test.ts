@@ -231,6 +231,14 @@ it("tells search engines to skip the hidden and error pages", () => {
   }
 });
 
+it("tells what the letters behind the page are, for whoever asks", () => {
+  open("/");
+  const about = $<HTMLDetailsElement>("#colors details");
+  expect(about.open).toBe(false);
+  expect(text(find(about, "summary"))).toBe("What are those letters?");
+  expect(text(find(about, "p"))).toContain(profile.name);
+});
+
 it("credits Lucas at the end of his page", () => {
   open("/lucas/");
   const last = [...document.querySelectorAll("main p")].at(-1);
